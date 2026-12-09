@@ -409,9 +409,7 @@
     });
     itinerary.appendChild(dinnerVote);
 
-    // Remove the old rough itinerary so Late Night Talking appears only once.
-    if (planSection) planSection.remove();
-
+    // Replace the old rough itinerary with the refreshed Late Night Talking panel.
     // Build one accessible collapsible Late Night Talking panel containing the itinerary and vote.
     const panel = document.createElement("details");
     panel.id = "late-night-talking-accordion";
@@ -427,7 +425,8 @@
       panelContent.appendChild(node);
     });
     panel.append(summary, panelContent);
-    itinerary.replaceWith(panel);
+    if (planSection) planSection.replaceWith(panel);
+    else document.body.appendChild(panel);
 
     // Use the remaining lyric-inspired section names on their relevant itinerary moments.
     const showHeading = Array.from(panel.querySelectorAll("h3")).find(function(h) { return /Hangover Chasing/i.test(h.textContent); });
