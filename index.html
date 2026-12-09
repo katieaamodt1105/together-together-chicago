@@ -106,10 +106,8 @@
     });
     if (oldItineraryHeading) {
       const oldSection = oldItineraryHeading.closest("section,article") || oldItineraryHeading.parentElement;
-      if (oldSection && oldSection.parentNode) {
-        oldSection.parentNode.insertBefore(itinerary, oldSection);
-        oldSection.remove();
-      } else document.body.appendChild(itinerary);
+      if (oldSection && oldSection.parentNode) oldSection.parentNode.insertBefore(itinerary, oldSection);
+      else document.body.appendChild(itinerary);
     } else {
       const main = document.querySelector("main") || document.body;
       main.appendChild(itinerary);
