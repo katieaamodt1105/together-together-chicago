@@ -343,44 +343,107 @@
     });
 
 
-    // The published planner uses section-based layout, not native details accordions.
-    // Convert the added features into real, accessible collapsible panels instead of
-    // searching for accordion markup that does not exist.
-    function makeCollapsible(feature, title, id, initiallyOpen) {
-      if (!feature || document.getElementById(id)) return;
-      const panel = document.createElement("details");
-      panel.id = id;
-      panel.className = "tt-accordion";
-      if (initiallyOpen) panel.open = true;
-      panel.style.cssText = "max-width:1110px;margin:18px auto;padding:0;background:#fff;border:1px solid #dedbd4;border-radius:3px;box-shadow:0 3px 12px rgba(0,0,0,.045);";
-      const summary = document.createElement("summary");
-      summary.textContent = title;
-      summary.style.cssText = "cursor:pointer;list-style:none;padding:18px 22px;font-family:Arial Black,Impact,Arial,sans-serif;font-size:clamp(20px,3vw,30px);font-weight:900;text-transform:uppercase;letter-spacing:-.035em;border-bottom:7px solid #00b9e8;";
-      const content = document.createElement("div");
-      content.style.cssText = "padding:18px 20px;";
-      Array.from(feature.childNodes).forEach(function(node) {
-        if (node.nodeType === 1 && /^H[1-4]$/.test(node.tagName)) return;
-        content.appendChild(node);
-      });
-      panel.append(summary, content);
-      feature.replaceWith(panel);
-    }
-    // Collapse the long itinerary by default so it no longer dominates the page.
-    makeCollapsible(itinerary, "Late Night Talking", "late-night-talking-accordion", false);
-    makeCollapsible(dinnerVote, "Meet Me in the Hallway · Dinner Vote", "meet-me-in-the-hallway-accordion", false);
+    // Give the whole planner more breathing room.
+    const spacing = document.createElement("style");
+    spacing.id = "tt-roomier-layout";
+    spacing.textContent = `
+      .section { padding: clamp(24px,4vw,44px) !important; }
+      .section-head { gap: 22px !important; margin-bottom: 24px !important; }
+      .panel, .card, .info, .notice { padding: 20px !important; }
+      .grid, .vote-grid, .two-col { gap: 18px !important; }
+      .card-body { padding: 22px !important; }
+      .section p { line-height: 1.65; }
+      .tt-accordion { max-width: 1110px; margin: 22px auto !important; }
+      .tt-accordion > summary { padding: 22px 26px !important; }
+      .tt-accordion-content { padding: 24px 26px !important; }
+      @media(max-width:640px) {
+        .section { padding: 20px 16px !important; }
+        .panel, .card, .info, .notice { padding: 16px !important; }
+        .tt-accordion > summary { padding: 18px !important; }
+        .tt-accordion-content { padding: 16px !important; }
+      }
+    `;
+    document.head.appendChild(spacing);
 
-    // Keep the Airbnb shortlist in its original Harry's House section when present.
-    const stayTitle = Array.from(document.querySelectorAll("h1,h2,h3,h4")).find(function(h) {
-      return /Harry.s House|accommodation|stay options/i.test((h.textContent || "").trim());
+    // Rename the original practical sections with the trip's lyric-inspired titles.
+    const flightsSection = document.getElementById("flights");
+    const staysSection = document.getElementById("stays");
+    const planSection = document.getElementById("plan");
+    function setSectionTitle(section, title, eyebrow) {
+      if (!section) return;
+      const heading = section.querySelector(".section-head h2");
+      if (heading) heading.textContent = title;
+      const label = section.querySelector(".section-head .eyebrow");
+      if (label && eyebrow) label.textContent = eyebrow;
+    }
+    setSectionTitle(flightsSection, "Satellite", "Getting there");
+    setSectionTitle(staysSection, "Harry’s House", "Home base");
+    setSectionTitle(planSection, "Late Night Talking", "The itinerary");
+
+    // Replace the long Airbnb property shortlist with one clean shared wishlist link.
+    if (staysSection) {
+      const cards = staysSection.querySelector("#stayCards");
+      if (cards) cards.remove();
+      const oldDescription = staysSection.querySelector(".section-head p");
+      if (oldDescription) oldDescription.textContent = "Our shared Chicago stay wishlist.";
+      const budgetInfo = staysSection.querySelector(".section-head + .info");
+      if (budgetInfo) budgetInfo.remove();
+      const wishlistLink = document.createElement("a");
+      wishlistLink.id = "airbnb-wishlist-link";
+      wishlistLink.href = "https://www.airbnb.com/l/XOARy0ZT";
+      wishlistLink.target = "_blank";
+      wishlistLink.rel = "noopener noreferrer";
+      wishlistLink.textContent = "OPEN THE AIRBNB WISHLIST ↗";
+      wishlistLink.style.cssText = "display:inline-block;margin:8px 0 20px;padding:15px 20px;background:#ed4e9d;color:#080808;border:2px solid #080808;text-decoration:none;font-weight:900;letter-spacing:.02em;box-shadow:4px 4px 0 #00b9e8;";
+      const stayChoices = staysSection.querySelector("#stayChoices");
+      if (stayChoices) stayChoices.insertAdjacentElement("beforebegin", wishlistLink);
+      else staysSection.appendChild(wishlistLink);
+    }
+
+    // Fold the dinner shortlist into the itinerary panel rather than creating a second panel.
+    const dinnerHeading = dinnerVote.querySelector("h3");
+    if (dinnerHeading) dinnerHeading.textContent = "Meet Me in the Hallway · Dinner Vote";
+    dinnerVote.style.cssText = "margin:28px 0 0;padding:24px 0 0;border-top:2px solid #dedbd4;color:inherit;font-family:inherit;";
+    dinnerVote.querySelectorAll("article").forEach(function(card) {
+      card.style.cssText += "padding:18px 20px !important;border-radius:3px !important;";
     });
-    const wishlist = document.getElementById("airbnb-wishlist-feature");
-    if (stayTitle && wishlist && !stayTitle.parentElement.contains(wishlist)) {
-      stayTitle.insertAdjacentElement("afterend", wishlist);
-    }
+    itinerary.appendChild(dinnerVote);
 
-    // Remove any remaining obsolete outfit navigation links.
-    Array.from(document.querySelectorAll("a")).forEach(function(link) {
-      if (/lewk|claim your look|claim your outfit/i.test((link.textContent || "").trim())) link.remove();
+    // Remove the old rough itinerary so Late Night Talking appears only once.
+    if (planSection) planSection.remove();
+
+    // Build one accessible collapsible Late Night Talking panel containing the itinerary and vote.
+    const panel = document.createElement("details");
+    panel.id = "late-night-talking-accordion";
+    panel.className = "tt-accordion";
+    panel.style.cssText = "max-width:1110px;margin:22px auto;padding:0;background:#fff;border:1px solid #dedbd4;border-radius:3px;box-shadow:0 3px 12px rgba(0,0,0,.045);";
+    const summary = document.createElement("summary");
+    summary.textContent = "Late Night Talking";
+    summary.style.cssText = "cursor:pointer;list-style:none;padding:22px 26px;font-family:Arial Black,Impact,Arial,sans-serif;font-size:clamp(20px,3vw,30px);font-weight:900;text-transform:uppercase;letter-spacing:-.035em;border-bottom:7px solid #00b9e8;";
+    const panelContent = document.createElement("div");
+    panelContent.className = "tt-accordion-content";
+    Array.from(itinerary.childNodes).forEach(function(node) {
+      if (node.nodeType === 1 && /^H[1-4]$/.test(node.tagName)) return;
+      panelContent.appendChild(node);
+    });
+    panel.append(summary, panelContent);
+    itinerary.replaceWith(panel);
+
+    // Use the remaining lyric-inspired section names on their relevant itinerary moments.
+    const showHeading = Array.from(panel.querySelectorAll("h3")).find(function(h) { return /Hangover Chasing/i.test(h.textContent); });
+    if (showHeading) showHeading.textContent = "Hangover Chasing";
+    const cubsHeading = Array.from(panel.querySelectorAll("h3")).find(function(h) { return /Daydreaming/i.test(h.textContent); });
+    if (cubsHeading) cubsHeading.textContent = "Daydreaming";
+    // Label the group vote section within the itinerary.
+    const voteTitle = dinnerVote.querySelector("h3");
+    if (voteTitle) voteTitle.textContent = "Meet Me in the Hallway · Dinner Vote";
+
+    // Remove obsolete outfit references and any orphaned links.
+    Array.from(document.querySelectorAll("a,button,[role='button']")).forEach(function(el) {
+      if (/lewk|claim your look|claim your outfit/i.test((el.textContent || "").trim())) {
+        const container = el.closest("section,article,[class*='card']") || el;
+        container.remove();
+      }
     });
 
     document.body.appendChild(albumCard);
