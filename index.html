@@ -158,6 +158,44 @@
       main.appendChild(itinerary);
     }
 
+    // Add a Harry Styles photo feature near the top of the trip page.
+    const harryFeature = document.createElement("section");
+    harryFeature.id = "harry-styles-photo-feature";
+    harryFeature.style.cssText = "max-width:980px;margin:22px auto 28px;padding:0 18px;box-sizing:border-box;font-family:inherit;";
+    const harryFrame = document.createElement("div");
+    harryFrame.style.cssText = "position:relative;overflow:hidden;border-radius:18px;background:#211f20;color:#fff;";
+    const harryGrid = document.createElement("div");
+    harryGrid.style.cssText = "display:grid;grid-template-columns:1.25fr 1fr;min-height:260px;";
+    const heroPhoto = document.createElement("img");
+    heroPhoto.src = "https://sp-strapi-blog-images.s3.eu-west-1.amazonaws.com/Harry_Styles_Together_Tour_Blog_Image_3279a70fa1.png";
+    heroPhoto.alt = "Harry Styles performing in a tailored suit on the Together, Together tour";
+    heroPhoto.style.cssText = "width:100%;height:100%;min-height:260px;max-height:390px;object-fit:cover;object-position:center 25%;";
+    const side = document.createElement("div");
+    side.style.cssText = "display:flex;flex-direction:column;min-width:0;";
+    const secondPhoto = document.createElement("img");
+    secondPhoto.src = "https://media.vogue.fr/photos/697386e841d85446a1f6f5b2/1:1/w_1987,h_1987,c_limit/Wide%20Press%20%281%29.jpg";
+    secondPhoto.alt = "Harry Styles in a mustard sweater and retro glasses";
+    secondPhoto.style.cssText = "width:100%;height:100%;min-height:260px;max-height:390px;object-fit:cover;object-position:center;";
+    side.appendChild(secondPhoto);
+    harryGrid.append(heroPhoto,side);
+    const harryCaption = document.createElement("div");
+    harryCaption.style.cssText = "padding:16px 18px 18px;background:#211f20;";
+    const harryEyebrow = document.createElement("div");
+    harryEyebrow.textContent = "THE MAIN EVENT";
+    harryEyebrow.style.cssText = "font-size:10px;letter-spacing:.18em;font-weight:700;opacity:.72;margin-bottom:6px;";
+    const harryTitle = document.createElement("div");
+    harryTitle.textContent = "Harry Styles · Together, Together";
+    harryTitle.style.cssText = "font-size:clamp(20px,3vw,28px);font-weight:700;line-height:1.15;";
+    const harrySub = document.createElement("div");
+    harrySub.textContent = "Chicago · Soldier Field · May 31, 2027";
+    harrySub.style.cssText = "font-size:13px;opacity:.8;margin-top:6px;";
+    harryCaption.append(harryEyebrow,harryTitle,harrySub);
+    harryFrame.append(harryGrid,harryCaption);
+    harryFeature.appendChild(harryFrame);
+    const firstMain = document.querySelector("main");
+    if (firstMain) firstMain.insertBefore(harryFeature,firstMain.firstChild);
+    else document.body.insertBefore(harryFeature,document.body.firstChild);
+
     // Try to show the shared Airbnb wishlist inline, with a direct-open fallback
     // in case Airbnb blocks framing on its side.
     const stayHeading = Array.from(document.querySelectorAll("h1,h2,h3")).find(function(h) {
