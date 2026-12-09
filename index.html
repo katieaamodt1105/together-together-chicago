@@ -343,46 +343,45 @@
     });
 
 
-    // Move refreshed material into the existing accordion sections.
-    const accordionPanels = Array.from(document.querySelectorAll("details"));
-    function panelFor(label) {
-      return accordionPanels.find(function(panel) {
-        const summary = panel.querySelector("summary");
-        return summary && (summary.textContent || "").toLowerCase().includes(label.toLowerCase());
+    // The published planner uses section-based layout, not native details accordions.
+    // Convert the added features into real, accessible collapsible panels instead of
+    // searching for accordion markup that does not exist.
+    function makeCollapsible(feature, title, id, initiallyOpen) {
+      if (!feature || document.getElementById(id)) return;
+      const panel = document.createElement("details");
+      panel.id = id;
+      panel.className = "tt-accordion";
+      if (initiallyOpen) panel.open = true;
+      panel.style.cssText = "max-width:1110px;margin:18px auto;padding:0;background:#fff;border:1px solid #dedbd4;border-radius:3px;box-shadow:0 3px 12px rgba(0,0,0,.045);";
+      const summary = document.createElement("summary");
+      summary.textContent = title;
+      summary.style.cssText = "cursor:pointer;list-style:none;padding:18px 22px;font-family:Arial Black,Impact,Arial,sans-serif;font-size:clamp(20px,3vw,30px);font-weight:900;text-transform:uppercase;letter-spacing:-.035em;border-bottom:7px solid #00b9e8;";
+      const content = document.createElement("div");
+      content.style.cssText = "padding:18px 20px;";
+      Array.from(feature.childNodes).forEach(function(node) {
+        if (node.nodeType === 1 && /^H[1-4]$/.test(node.tagName)) return;
+        content.appendChild(node);
       });
+      panel.append(summary, content);
+      feature.replaceWith(panel);
     }
-    function renameSummary(panel, title) {
-      const summary = panel && panel.querySelector("summary");
-      if (summary) summary.textContent = title;
+    // Collapse the long itinerary by default so it no longer dominates the page.
+    makeCollapsible(itinerary, "Late Night Talking", "late-night-talking-accordion", false);
+    makeCollapsible(dinnerVote, "Meet Me in the Hallway · Dinner Vote", "meet-me-in-the-hallway-accordion", false);
+
+    // Keep the Airbnb shortlist in its original Harry's House section when present.
+    const stayTitle = Array.from(document.querySelectorAll("h1,h2,h3,h4")).find(function(h) {
+      return /Harry.s House|accommodation|stay options/i.test((h.textContent || "").trim());
+    });
+    const wishlist = document.getElementById("airbnb-wishlist-feature");
+    if (stayTitle && wishlist && !stayTitle.parentElement.contains(wishlist)) {
+      stayTitle.insertAdjacentElement("afterend", wishlist);
     }
-    const groupPanel = panelFor("Meet Me in the Hallway") || panelFor("group decisions") || panelFor("vote");
-    const stayPanel = panelFor("Harry’s House") || panelFor("Harry's House") || panelFor("stay") || panelFor("accommodation");
-    const itineraryPanel = panelFor("Late Night Talking") || panelFor("itinerary") || panelFor("plan");
-    const flightPanel = panelFor("Satellite") || panelFor("flight");
-    const foodPanel = panelFor("Grapejuice") || panelFor("food");
-    if (groupPanel && dinnerVote.parentNode !== groupPanel) groupPanel.appendChild(dinnerVote);
-    if (itineraryPanel) {
-      const oldItineraryHeading = itinerary.querySelector("h2");
-      if (oldItineraryHeading) oldItineraryHeading.textContent = "The Chicago itinerary";
-      Array.from(itineraryPanel.children).forEach(function(child) {
-        if (child.tagName.toLowerCase() !== "summary" && child !== itinerary) child.remove();
-      });
-      if (itinerary.parentNode !== itineraryPanel) itineraryPanel.appendChild(itinerary);
-    }
-    if (stayPanel) {
-      const wishlist = document.getElementById("airbnb-wishlist-feature");
-      if (wishlist && wishlist.parentNode !== stayPanel) stayPanel.appendChild(wishlist);
-    }
-    const outfitPanel = panelFor("Fine Line") || panelFor("lewk") || panelFor("outfit");
-    if (outfitPanel) outfitPanel.remove();
+
+    // Remove any remaining obsolete outfit navigation links.
     Array.from(document.querySelectorAll("a")).forEach(function(link) {
       if (/lewk|claim your look|claim your outfit/i.test((link.textContent || "").trim())) link.remove();
     });
-    renameSummary(flightPanel, "Satellite");
-    renameSummary(stayPanel, "Harry’s House");
-    renameSummary(groupPanel, "Meet Me in the Hallway");
-    renameSummary(itineraryPanel, "Late Night Talking");
-    renameSummary(foodPanel, "Grapejuice");
 
     document.body.appendChild(albumCard);
   } catch (error) {
