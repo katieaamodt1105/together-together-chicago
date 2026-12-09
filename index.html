@@ -199,8 +199,9 @@
     const groupHeading=Array.from(document.querySelectorAll("h1,h2,h3")).find(function(h){return (h.textContent||"").trim()==="Meet Me in the Hallway";});
     if(groupHeading){
       const groupSection=groupHeading.closest("section,article")||groupHeading.parentElement;
-      if(groupSection&&groupSection.parentNode) groupSection.parentNode.insertBefore(dinnerVote,groupSection.nextSibling);
-      else document.body.appendChild(dinnerVote);
+      if(groupSection) {
+        if(!groupSection.querySelector("#dinner-vote-shortlist")) groupSection.appendChild(dinnerVote);
+      } else document.body.appendChild(dinnerVote);
     } else document.body.appendChild(dinnerVote);
 
     // Add a relaxed, food-led itinerary to the existing trip page.
@@ -251,17 +252,22 @@
     itineraryFoot.style.cssText = "font-size:11px;opacity:.62;line-height:1.5;margin:10px 2px 0;";
     itinerary.appendChild(itineraryFoot);
 
-    // Insert before the original itinerary when possible; otherwise near the top after the trip intro.
-    const oldItineraryHeading = Array.from(document.querySelectorAll("h1,h2,h3")).find(function(h) {
-      return /itinerary|trip plan|the plan/i.test(h.textContent || "");
+    // Place the itinerary inside the existing trip-plan area, not at the end of the document.
+    const oldItineraryHeading = Array.from(document.querySelectorAll("h1,h2,h3,h4")).find(function(h) {
+      const t=(h.textContent||"").trim();
+      return /itinerary|trip plan|day.?by.?day|daily plan|schedule|the plan/i.test(t) && t!=="Late Night Talking";
     });
-    if (oldItineraryHeading) {
-      const oldSection = oldItineraryHeading.closest("section,article") || oldItineraryHeading.parentElement;
-      if (oldSection && oldSection.parentNode) oldSection.parentNode.insertBefore(itinerary, oldSection);
-      else document.body.appendChild(itinerary);
+    const oldSection = oldItineraryHeading && (oldItineraryHeading.closest("section,article") || oldItineraryHeading.parentElement);
+    if(oldSection) {
+      oldSection.appendChild(itinerary);
     } else {
+      const group = Array.from(document.querySelectorAll("h1,h2,h3,h4")).find(function(h) {
+        return /Meet Me in the Hallway/i.test(h.textContent||"");
+      });
+      const groupSection = group && (group.closest("section,article") || group.parentElement);
       const main = document.querySelector("main") || document.body;
-      main.appendChild(itinerary);
+      if(groupSection && groupSection.parentNode) groupSection.parentNode.insertBefore(itinerary,groupSection);
+      else main.insertBefore(itinerary,main.firstChild);
     }
 
     // Playlist / album card is the closing-credits feature at the very bottom.
@@ -297,6 +303,27 @@
     player.setAttribute("allow","autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture");
     player.style.cssText = "border:0;border-radius:12px;width:100%;max-width:340px;height:152px;flex:1 1 280px;";
     albumCard.append(albumCopy,player);
+    // Put the saved Airbnb wishlist inside the accommodations section.
+    const stayHeading = Array.from(document.querySelectorAll("h1,h2,h3,h4")).find(function(h) {
+      return /Harry.s House|accommodation|where we.?re staying|where to stay|lodging|stay options/i.test(h.textContent||"");
+    });
+    if(stayHeading) {
+      const staySection = stayHeading.closest("section,article") || stayHeading.parentElement;
+      if(staySection && !staySection.querySelector("#airbnb-wishlist-link")) {
+        const stayLink = document.createElement("a");
+        stayLink.id = "airbnb-wishlist-link";
+        stayLink.href = "https://www.airbnb.com/l/XOARy0ZT";
+        stayLink.target = "_blank";
+        stayLink.rel = "noopener noreferrer";
+        stayLink.textContent = "OPEN OUR AIRBNB WISHLIST";
+        stayLink.style.cssText = "display:inline-block;margin:12px 0;padding:12px 16px;background:#ed4e9d;color:#080808;border:2px solid #080808;text-decoration:none;font-weight:900;letter-spacing:.02em;box-shadow:3px 3px 0 #00b9e8;";
+        const note = document.createElement("p");
+        note.textContent = "Our shared shortlist of places to stay in Chicago.";
+        note.style.cssText = "margin:6px 0 0;font-size:13px;";
+        staySection.append(stayLink,note);
+      }
+    }
+
     document.body.appendChild(albumCard);
   } catch (error) {
     console.error("Trip planner loading error:", error);
