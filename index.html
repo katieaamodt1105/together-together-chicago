@@ -24,10 +24,91 @@
     document.write(html);
     document.close();
 
-    // Album / playlist is the trip's closing-credits feature at the bottom.
+    // Apply lyric-inspired navigation labels while preserving practical page content.
+    const renameRules = [
+      { pattern: /flight|travel|getting there/i, title: "Satellite", subtitle: "Flights & getting to Chicago" },
+      { pattern: /airbnb|accommodation|where (we|you)'?re staying|stay options|lodging/i, title: "Harry’s House", subtitle: "Where we’re staying" },
+      { pattern: /food|restaurant|dining|reservation/i, title: "Grapejuice", subtitle: "Food, coffee & reservations" },
+      { pattern: /vote|group plan|decision|poll/i, title: "Meet Me in the Hallway", subtitle: "Group plans & voting" }
+    ];
+    Array.from(document.querySelectorAll("h1,h2,h3")).forEach(function(h) {
+      const text = (h.textContent || "").trim();
+      const rule = renameRules.find(function(r) { return r.pattern.test(text); });
+      if (rule && !h.dataset.lyricRenamed) {
+        h.textContent = rule.title;
+        h.dataset.lyricRenamed = "true";
+        const sub = document.createElement("div");
+        sub.textContent = rule.subtitle;
+        sub.style.cssText = "font-size:12px;opacity:.65;margin-top:3px;font-weight:400;";
+        h.insertAdjacentElement("afterend", sub);
+      }
+    });
+
+    // Add a relaxed, food-led itinerary to the existing trip page.
+    const itinerary = document.createElement("section");
+    itinerary.id = "late-night-talking-itinerary";
+    itinerary.style.cssText = "max-width:980px;margin:26px auto;padding:0 18px;color:inherit;font-family:inherit;";
+    const itineraryHeading = document.createElement("h2");
+    itineraryHeading.textContent = "Late Night Talking";
+    itineraryHeading.style.cssText = "font-size:clamp(23px,3vw,30px);margin:0 0 5px;";
+    const itineraryIntro = document.createElement("p");
+    itineraryIntro.textContent = "A loose plan built around really good meals, a few classic Chicago moments, and plenty of room to wander. Nothing here needs to feel like a sprint.";
+    itineraryIntro.style.cssText = "font-size:14px;line-height:1.6;opacity:.76;margin:0 0 18px;max-width:720px;";
+    itinerary.append(itineraryHeading,itineraryIntro);
+
+    const days = [
+      {date:"FRIDAY · MAY 28",title:"Touchdown",body:"Arrivals, check in at Harry’s House, unpack, and do a quick provisions run. Keep dinner casual and close to home so nobody has to rally after travel.",food:"Food idea: easy takeout or a neighborhood spot once everyone’s landed."},
+      {date:"SATURDAY · MAY 29",title:"A Little Taste of Chicago",body:"Ease into the day with a proper brunch, then take an architecture river cruise or wander the Riverwalk. Leave a little breathing room before a memorable group dinner.",food:"Food anchor: Beatrix for brunch; Monteverde in the West Loop for a special pasta dinner. Book the dinner when reservations open."},
+      {date:"SUNDAY · MAY 30",title:"The Long Lunch",body:"Sleep in, have a leisurely brunch, and explore one neighborhood rather than trying to cover the whole city. Keep the afternoon open for shops, coffee, and a patio if the weather cooperates.",food:"Food idea: choose one neighborhood meal and one treat stop. Save room for Chicago-style deep dish if the group wants the classic."},
+      {date:"MONDAY · MAY 31",title:"Hangover Chasing",body:"Concert day. No ambitious sightseeing: coffee, a slow brunch, downtime at the house, then get ready together. Aim for an early dinner and leave a comfortable travel buffer to Soldier Field.",food:"Harry Styles · Together, Together Tour · Soldier Field · 7:45 PM. Early dinner reservation recommended; confirm venue entry and transport details closer to the show."},
+      {date:"TUESDAY · JUNE 1",title:"Recovery, Gently",body:"Sleep in. Coffee and a late brunch, then choose between a lakefront stroll, a low-key museum visit, shopping, or doing absolutely nothing. A final group dinner can be the one planned event.",food:"Food idea: make this the flexible meal day—follow a recommendation from the group instead of committing to a second big reservation."},
+      {date:"WEDNESDAY · JUNE 2",title:"Parting Is Such Sweet Sorrow",body:"Breakfast, pack up, and departures for the No Cubs crew. Keep the morning simple and leave time for airport transfers."},
+      {date:"THURSDAY · JUNE 3",title:"Daydreaming",body:"Cubs extension crew: make Wrigleyville the focus. The Cubs are scheduled to host the Los Angeles Dodgers at Wrigley Field; game time is still to be confirmed. Plan a relaxed pre-game meal and explore the neighborhood.",food:"Cubs vs. Los Angeles Dodgers · Wrigley Field · game time TBD."},
+      {date:"FRIDAY · JUNE 4",title:"One Last Chicago Morning",body:"Coffee, breakfast, pack up, and head home. No rushed sightseeing on departure day."}
+    ];
+    days.forEach(function(day) {
+      const card = document.createElement("article");
+      card.style.cssText = "margin:0 0 12px;padding:16px 18px;border:1px solid rgba(120,105,90,.2);border-radius:14px;background:rgba(248,244,237,.72);color:#292521;";
+      const date = document.createElement("div");
+      date.textContent = day.date;
+      date.style.cssText = "font-size:10px;letter-spacing:.15em;font-weight:700;opacity:.62;margin-bottom:6px;";
+      const title = document.createElement("h3");
+      title.textContent = day.title;
+      title.style.cssText = "font-size:18px;margin:0 0 7px;";
+      const body = document.createElement("p");
+      body.textContent = day.body;
+      body.style.cssText = "font-size:13px;line-height:1.55;margin:0 0 " + (day.food ? "8px" : "0") + ";";
+      card.append(date,title,body);
+      if (day.food) {
+        const food = document.createElement("p");
+        food.textContent = day.food;
+        food.style.cssText = "font-size:12px;line-height:1.5;margin:0;font-weight:600;opacity:.78;";
+        card.appendChild(food);
+      }
+      itinerary.appendChild(card);
+    });
+    const itineraryFoot = document.createElement("p");
+    itineraryFoot.textContent = "Planning note: restaurant hours, menus, and reservation windows can change before May 2027. Treat these as meal ideas, not bookings.";
+    itineraryFoot.style.cssText = "font-size:11px;opacity:.62;line-height:1.5;margin:10px 2px 0;";
+    itinerary.appendChild(itineraryFoot);
+
+    // Insert before the original itinerary when possible; otherwise near the top after the trip intro.
+    const oldItineraryHeading = Array.from(document.querySelectorAll("h1,h2,h3")).find(function(h) {
+      return /itinerary|trip plan|the plan/i.test(h.textContent || "");
+    });
+    if (oldItineraryHeading) {
+      const oldSection = oldItineraryHeading.closest("section,article") || oldItineraryHeading.parentElement;
+      if (oldSection && oldSection.parentNode) oldSection.parentNode.insertBefore(itinerary, oldSection);
+      else document.body.appendChild(itinerary);
+    } else {
+      const main = document.querySelector("main") || document.body;
+      main.appendChild(itinerary);
+    }
+
+    // Playlist / album card is the closing-credits feature at the very bottom.
     const albumCard = document.createElement("section");
-    albumCard.setAttribute("aria-label", "Harry Styles latest album");
-    albumCard.style.cssText = "max-width:980px;margin:34px auto 24px;padding:18px 20px;border:1px solid rgba(90,75,65,.18);border-radius:16px;background:#f7f1e8;color:#292521;display:flex;gap:18px;align-items:center;flex-wrap:wrap;box-sizing:border-box;font-family:inherit;";
+    albumCard.setAttribute("aria-label", "Harry Styles latest album and trip playlist");
+    albumCard.style.cssText = "max-width:980px;margin:34px auto 28px;padding:18px 20px;border:1px solid rgba(90,75,65,.18);border-radius:16px;background:#f7f1e8;color:#292521;display:flex;gap:18px;align-items:center;flex-wrap:wrap;box-sizing:border-box;font-family:inherit;";
     const albumCopy = document.createElement("div");
     albumCopy.style.cssText = "flex:1 1 230px;min-width:210px;";
     const eyebrow = document.createElement("div");
@@ -39,7 +120,7 @@
     const artist = document.createElement("div");
     artist.textContent = "Harry Styles";
     artist.style.cssText = "font-size:13px;opacity:.75;margin-bottom:12px;";
-    albumCopy.append(eyebrow, albumTitle, artist);
+    albumCopy.append(eyebrow,albumTitle,artist);
     const links = document.createElement("div");
     links.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;";
     [["Listen on Spotify","https://open.spotify.com/album/69BqE1V8Bzb9GCyeP1fFeR"],["Apple Music","https://music.apple.com/us/album/kiss-all-the-time-disco-occasionally/1870984032"]].forEach(function(item) {
@@ -54,33 +135,9 @@
     player.src = "https://open.spotify.com/embed/album/69BqE1V8Bzb9GCyeP1fFeR?utm_source=generator";
     player.title = "Kiss All the Time. Disco, Occasionally. by Harry Styles";
     player.loading = "lazy";
-    player.setAttribute("allow", "autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture");
+    player.setAttribute("allow","autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture");
     player.style.cssText = "border:0;border-radius:12px;width:100%;max-width:340px;height:152px;flex:1 1 280px;";
-    albumCard.append(albumCopy, player);
-
-    // Rename the itinerary section with a lyric-inspired title.
-    const allHeadings = Array.from(document.querySelectorAll("h1,h2,h3,h4"));
-    const itineraryHeading = allHeadings.find(function(el) {
-      return /itinerary|the plan|trip plans/i.test(el.textContent || "");
-    });
-    if (itineraryHeading) {
-      itineraryHeading.textContent = "Late Night Talking";
-      itineraryHeading.setAttribute("aria-label", "Late Night Talking itinerary");
-      const concertTag = document.createElement("div");
-      concertTag.style.cssText = "font-size:11px;letter-spacing:.13em;text-transform:uppercase;opacity:.68;margin:6px 0 4px;font-weight:700;";
-      concertTag.textContent = "MONDAY, MAY 31 · SOLDIER FIELD";
-      const concertTitle = document.createElement("h3");
-      concertTitle.textContent = "Hangover Chasing";
-      concertTitle.style.cssText = "font-size:20px;margin:4px 0 6px;";
-      const concertDetail = document.createElement("p");
-      concertDetail.textContent = "Harry Styles · Together, Together Tour · 7:45 PM";
-      concertDetail.style.cssText = "font-size:13px;opacity:.78;margin:0 0 14px;";
-      itineraryHeading.insertAdjacentElement("afterend", concertTag);
-      concertTag.insertAdjacentElement("afterend", concertTitle);
-      concertTitle.insertAdjacentElement("afterend", concertDetail);
-    }
-
-    // Remove the previous generic lyric callouts; keep the lyric titles purposeful.
+    albumCard.append(albumCopy,player);
     document.body.appendChild(albumCard);
   } catch (error) {
     console.error("Trip planner loading error:", error);
