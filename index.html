@@ -306,26 +306,41 @@
     player.setAttribute("allow","autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture");
     player.style.cssText = "border:0;border-radius:12px;width:100%;max-width:340px;height:152px;flex:1 1 280px;";
     albumCard.append(albumCopy,player);
-    // Put the saved Airbnb wishlist inside the accommodations section.
+    // Put the Airbnb wishlist directly under the Harry's House heading.
     const stayHeading = Array.from(document.querySelectorAll("h1,h2,h3,h4")).find(function(h) {
-      return /Harry.s House|accommodation|where we.?re staying|where to stay|lodging|stay options/i.test(h.textContent||"");
+      return /Harry.s House/i.test((h.textContent||"").trim());
     });
-    if(stayHeading) {
-      const staySection = stayHeading.closest("section,article") || stayHeading.parentElement;
-      if(staySection && !staySection.querySelector("#airbnb-wishlist-link")) {
-        const stayLink = document.createElement("a");
-        stayLink.id = "airbnb-wishlist-link";
-        stayLink.href = "https://www.airbnb.com/l/XOARy0ZT";
-        stayLink.target = "_blank";
-        stayLink.rel = "noopener noreferrer";
-        stayLink.textContent = "OPEN OUR AIRBNB WISHLIST";
-        stayLink.style.cssText = "display:inline-block;margin:12px 0;padding:12px 16px;background:#ed4e9d;color:#080808;border:2px solid #080808;text-decoration:none;font-weight:900;letter-spacing:.02em;box-shadow:3px 3px 0 #00b9e8;";
-        const note = document.createElement("p");
-        note.textContent = "Our shared shortlist of places to stay in Chicago.";
-        note.style.cssText = "margin:6px 0 0;font-size:13px;";
-        staySection.append(stayLink,note);
-      }
+    if(stayHeading && !document.getElementById("airbnb-wishlist-link")) {
+      const stayWrap = document.createElement("div");
+      stayWrap.id = "airbnb-wishlist-feature";
+      stayWrap.style.cssText = "margin:12px 0 22px;padding:18px 20px;background:#fff;border:2px solid #080808;box-shadow:5px 5px 0 #00b9e8;max-width:760px;";
+      const stayCopy = document.createElement("p");
+      stayCopy.textContent = "Our shared shortlist of Chicago stays — open the wishlist to compare the places we’ve saved.";
+      stayCopy.style.cssText = "margin:0 0 12px;font-size:14px;line-height:1.5;";
+      const stayLink = document.createElement("a");
+      stayLink.id = "airbnb-wishlist-link";
+      stayLink.href = "https://www.airbnb.com/l/XOARy0ZT";
+      stayLink.target = "_blank";
+      stayLink.rel = "noopener noreferrer";
+      stayLink.textContent = "VIEW THE AIRBNB WISHLIST ↗";
+      stayLink.style.cssText = "display:inline-block;padding:12px 16px;background:#ed4e9d;color:#080808;border:2px solid #080808;text-decoration:none;font-weight:900;letter-spacing:.02em;box-shadow:3px 3px 0 #37b34a;";
+      stayWrap.append(stayCopy,stayLink);
+      stayHeading.insertAdjacentElement("afterend",stayWrap);
     }
+
+    // Remove the outfit/lewk feature entirely.
+    Array.from(document.querySelectorAll("h1,h2,h3,h4,[role='heading']")).forEach(function(h) {
+      if(!/lewk|claim your look|claim your outfit/i.test((h.textContent||"").trim())) return;
+      const container = h.closest("section,article,[class*='section'],[class*='card']") || h.parentElement;
+      if(container) container.remove();
+    });
+    // Also remove any remaining dedicated lewk blocks or links.
+    Array.from(document.querySelectorAll("a,button,[role='button']")).forEach(function(el) {
+      if(/lewk|claim your look|claim your outfit/i.test((el.textContent||"").trim())) {
+        const container=el.closest("section,article,[class*='card']")||el;
+        container.remove();
+      }
+    });
 
     document.body.appendChild(albumCard);
   } catch (error) {
