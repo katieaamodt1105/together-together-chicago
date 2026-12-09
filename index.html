@@ -60,6 +60,25 @@
     const siteHeader = document.querySelector("body header");
     if (siteHeader && siteHeader.parentNode) siteHeader.parentNode.insertBefore(albumCard, siteHeader.nextSibling);
     else document.body.insertBefore(albumCard, document.body.firstChild);
+
+    // Small, fan-coded lyric Easter eggs tucked into relevant trip sections.
+    const lyricNotes = [
+      { terms: ["itinerary", "plans"], phrase: "hangover chasing", song: "Coming Up Roses" },
+      { terms: ["nightlife", "going out", "karaoke"], phrase: "DJs don't dance no more", song: "Dance No More" },
+      { terms: ["group", "together"], phrase: "we belong together", song: "Aperture" }
+    ];
+    const headings = Array.from(document.querySelectorAll("h1,h2,h3,h4"));
+    lyricNotes.forEach(function(note) {
+      const heading = headings.find(function(el) {
+        const t = (el.textContent || "").toLowerCase();
+        return note.terms.some(function(term) { return t.includes(term); });
+      });
+      if (!heading || !heading.parentNode) return;
+      const tag = document.createElement("div");
+      tag.textContent = "“" + note.phrase + "”  ·  " + note.song;
+      tag.style.cssText = "font-size:11px;letter-spacing:.04em;opacity:.62;margin:5px 0 12px;font-style:italic;";
+      heading.insertAdjacentElement("afterend", tag);
+    });
   } catch (error) {
     console.error("Trip planner loading error:", error);
     document.body.innerHTML = '<p style="font-family:Arial;padding:30px">The trip planner could not load. Please try again shortly.</p><pre style="white-space:pre-wrap;padding:0 30px;font:12px monospace"></pre>';
