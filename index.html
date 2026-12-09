@@ -359,10 +359,10 @@
     `;
     document.head.appendChild(layoutFix);
     function byId(id){return document.getElementById(id)}
-    function rename(id,title,eyebrow,description){
+    function rename(id,title,ttEyebrow,description){
       const el=byId(id);if(!el)return;
       const h=el.querySelector(".section-head h2");if(h)h.textContent=title;
-      const e=el.querySelector(".section-head .eyebrow");if(e&&eyebrow)e.textContent=eyebrow;
+      const e=el.querySelector(".section-head .ttEyebrow");if(e&&ttEyebrow)e.textContent=ttEyebrow;
       const p=el.querySelector(".section-head p");if(p&&description)p.textContent=description;
     }
 
@@ -428,15 +428,15 @@
 
     // Remove any old injected duplicates; the only dinner list is now inside Late Night Talking.
     ["late-night-talking-itinerary","late-night-talking-accordion","airbnb-wishlist-feature"].forEach(id=>{const el=byId(id);if(el)el.remove()});
-    const albumCard=document.createElement("section");albumCard.setAttribute("aria-label","The soundtrack to our Chicago era");
-    albumCard.style.cssText="max-width:1110px;margin:36px auto 30px;padding:28px 30px;border:1px solid #dedbd4;background:#fff;display:flex;gap:22px;align-items:center;flex-wrap:wrap;box-sizing:border-box;";
-    const albumCopy=document.createElement("div");albumCopy.style.cssText="flex:1 1 230px;min-width:210px;";
-    const eyebrow=document.createElement("div");eyebrow.textContent="THE SOUNDTRACK TO OUR CHICAGO ERA";eyebrow.style.cssText="font-size:11px;letter-spacing:.16em;font-weight:800;margin-bottom:10px;";
-    const albumTitle=document.createElement("div");albumTitle.textContent="Kiss All the Time. Disco, Occasionally.";albumTitle.style.cssText="font-size:21px;font-weight:800;margin-bottom:5px;";
-    const artist=document.createElement("div");artist.textContent="Harry Styles";artist.style.cssText="font-size:14px;margin-bottom:14px;";
-    albumCopy.append(eyebrow,albumTitle,artist);
-    const player=document.createElement("iframe");player.src="https://open.spotify.com/embed/album/69BqE1V8Bzb9GCyeP1fFeR?utm_source=generator";player.title="Kiss All the Time. Disco, Occasionally. by Harry Styles";player.loading="lazy";player.style.cssText="border:0;width:100%;max-width:340px;height:152px;flex:1 1 280px;";
-    albumCard.append(albumCopy,player);document.body.appendChild(albumCard);
+    const ttAlbumCard=document.createElement("section");ttAlbumCard.setAttribute("aria-label","The soundtrack to our Chicago era");
+    ttAlbumCard.style.cssText="max-width:1110px;margin:36px auto 30px;padding:28px 30px;border:1px solid #dedbd4;background:#fff;display:flex;gap:22px;align-items:center;flex-wrap:wrap;box-sizing:border-box;";
+    const ttAlbumCopy=document.createElement("div");ttAlbumCopy.style.cssText="flex:1 1 230px;min-width:210px;";
+    const ttEyebrow=document.createElement("div");ttEyebrow.textContent="THE SOUNDTRACK TO OUR CHICAGO ERA";ttEyebrow.style.cssText="font-size:11px;letter-spacing:.16em;font-weight:800;margin-bottom:10px;";
+    const ttAlbumTitle=document.createElement("div");ttAlbumTitle.textContent="Kiss All the Time. Disco, Occasionally.";ttAlbumTitle.style.cssText="font-size:21px;font-weight:800;margin-bottom:5px;";
+    const ttArtist=document.createElement("div");ttArtist.textContent="Harry Styles";ttArtist.style.cssText="font-size:14px;margin-bottom:14px;";
+    ttAlbumCopy.append(ttEyebrow,ttAlbumTitle,ttArtist);
+    const ttPlayer=document.createElement("iframe");ttPlayer.src="https://open.spotify.com/embed/album/69BqE1V8Bzb9GCyeP1fFeR?utm_source=generator";ttPlayer.title="Kiss All the Time. Disco, Occasionally. by Harry Styles";ttPlayer.loading="lazy";ttPlayer.style.cssText="border:0;width:100%;max-width:340px;height:152px;flex:1 1 280px;";
+    ttAlbumCard.append(ttAlbumCopy,ttPlayer);document.body.appendChild(ttAlbumCard);
 
   } catch (error) {
     console.error("Trip planner loading error:", error);
