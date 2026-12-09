@@ -343,119 +343,101 @@
     });
 
 
-    // Give the whole planner more breathing room.
-    const spacing = document.createElement("style");
-    spacing.id = "tt-roomier-layout";
-    spacing.textContent = `
-      .section { padding: clamp(24px,4vw,44px) !important; }
-      .section-head { gap: 22px !important; margin-bottom: 24px !important; }
-      .panel, .card, .info, .notice { padding: 20px !important; }
-      .grid, .vote-grid, .two-col { gap: 18px !important; }
-      .card-body { padding: 22px !important; }
-      .section p { line-height: 1.65; }
-      .tt-accordion { max-width: 1110px; margin: 22px auto !important; }
-      .tt-accordion > summary { padding: 22px 26px !important; }
-      .tt-accordion-content { padding: 24px 26px !important; }
-      @media(max-width:640px) {
-        .section { padding: 20px 16px !important; }
-        .panel, .card, .info, .notice { padding: 16px !important; }
-        .tt-accordion > summary { padding: 18px !important; }
-        .tt-accordion-content { padding: 16px !important; }
-      }
+    const layoutFix=document.createElement("style");
+    layoutFix.textContent=`
+      .section{padding:42px 0 30px!important}
+      .section-head{gap:26px!important;margin-bottom:26px!important}
+      .section-head p{line-height:1.7!important}
+      .section .panel{padding:30px!important}
+      .section .card-body{padding:26px!important}
+      .section .choice{padding:22px!important}
+      .section .vote-grid{gap:18px!important}
+      .section .info,.section .notice{padding:20px 22px!important;line-height:1.65!important}
+      .section input,.section select,.section textarea{padding:14px 16px!important;min-height:48px}
+      .section .btn{padding:15px 22px!important}
+      @media(max-width:700px){.section{padding:28px 0 22px!important}.section-head{display:block!important;margin-bottom:20px!important}.section-head p{margin-top:12px!important}.section .panel{padding:20px!important}.section .card-body{padding:20px!important}.section .choice{padding:17px!important}}
     `;
-    document.head.appendChild(spacing);
-
-    // Rename the original practical sections with the trip's lyric-inspired titles.
-    const flightsSection = document.getElementById("flights");
-    const staysSection = document.getElementById("stays");
-    const planSection = document.getElementById("plan");
-    function setSectionTitle(section, title, eyebrow) {
-      if (!section) return;
-      const heading = section.querySelector(".section-head h2");
-      if (heading) heading.textContent = title;
-      const label = section.querySelector(".section-head .eyebrow");
-      if (label && eyebrow) label.textContent = eyebrow;
-    }
-    setSectionTitle(flightsSection, "Satellite", "Getting there");
-    setSectionTitle(staysSection, "Harry’s House", "Home base");
-    setSectionTitle(planSection, "Late Night Talking", "The itinerary");
-
-    // Replace the long Airbnb property shortlist with one clean shared wishlist link.
-    if (staysSection) {
-      const cards = staysSection.querySelector("#stayCards");
-      if (cards) cards.remove();
-      const oldDescription = staysSection.querySelector(".section-head p");
-      if (oldDescription) oldDescription.textContent = "Our shared Chicago stay wishlist.";
-      const budgetInfo = staysSection.querySelector(".section-head + .info");
-      if (budgetInfo) budgetInfo.remove();
-      const wishlistLink = document.createElement("a");
-      wishlistLink.id = "airbnb-wishlist-link";
-      wishlistLink.href = "https://www.airbnb.com/l/XOARy0ZT";
-      wishlistLink.target = "_blank";
-      wishlistLink.rel = "noopener noreferrer";
-      wishlistLink.textContent = "OPEN THE AIRBNB WISHLIST ↗";
-      wishlistLink.style.cssText = "display:inline-block;margin:8px 0 20px;padding:15px 20px;background:#ed4e9d;color:#080808;border:2px solid #080808;text-decoration:none;font-weight:900;letter-spacing:.02em;box-shadow:4px 4px 0 #00b9e8;";
-      const stayChoices = staysSection.querySelector("#stayChoices");
-      if (stayChoices) stayChoices.insertAdjacentElement("beforebegin", wishlistLink);
-      else staysSection.appendChild(wishlistLink);
+    document.head.appendChild(layoutFix);
+    function byId(id){return document.getElementById(id)}
+    function rename(id,title,eyebrow,description){
+      const el=byId(id);if(!el)return;
+      const h=el.querySelector(".section-head h2");if(h)h.textContent=title;
+      const e=el.querySelector(".section-head .eyebrow");if(e&&eyebrow)e.textContent=eyebrow;
+      const p=el.querySelector(".section-head p");if(p&&description)p.textContent=description;
     }
 
-    // Fold the dinner shortlist into the itinerary panel rather than creating a second panel.
-    const dinnerHeading = dinnerVote.querySelector("h3");
-    if (dinnerHeading) dinnerHeading.textContent = "Meet Me in the Hallway · Dinner Vote";
-    dinnerVote.style.cssText = "margin:28px 0 0;padding:24px 0 0;border-top:2px solid #dedbd4;color:inherit;font-family:inherit;";
-    dinnerVote.querySelectorAll("article").forEach(function(card) {
-      card.style.cssText += "padding:18px 20px !important;border-radius:3px !important;";
+    // Flights are Satellite. Katie is driving, so remove her flight card entirely.
+    rename("flights","Satellite","Getting there","Flight planning for Kristi, Vanessa, Becca and Mel.");
+    const flightCards=byId("flightCards");
+    if(flightCards)Array.from(flightCards.children).forEach(card=>{
+      const meta=card.querySelector(".meta");
+      if(meta&&/^Katie\\b/i.test(meta.textContent.trim()))card.remove();
     });
-    itinerary.appendChild(dinnerVote);
 
-    // Replace the old rough itinerary with the refreshed Late Night Talking panel.
-    // Build one accessible collapsible Late Night Talking panel containing the itinerary and vote.
-    const panel = document.createElement("details");
-    panel.id = "late-night-talking-accordion";
-    panel.className = "tt-accordion";
-    panel.style.cssText = "max-width:1110px;margin:22px auto;padding:0;background:#fff;border:1px solid #dedbd4;border-radius:3px;box-shadow:0 3px 12px rgba(0,0,0,.045);";
-    const summary = document.createElement("summary");
-    summary.textContent = "Late Night Talking";
-    summary.style.cssText = "cursor:pointer;list-style:none;padding:22px 26px;font-family:Arial Black,Impact,Arial,sans-serif;font-size:clamp(20px,3vw,30px);font-weight:900;text-transform:uppercase;letter-spacing:-.035em;border-bottom:7px solid #00b9e8;";
-    const panelContent = document.createElement("div");
-    panelContent.className = "tt-accordion-content";
-    Array.from(itinerary.childNodes).forEach(function(node) {
-      if (node.nodeType === 1 && /^H[1-4]$/.test(node.tagName)) return;
-      panelContent.appendChild(node);
-    });
-    panel.append(summary, panelContent);
-    if (planSection) {
-      // Keep the original planner section and all surrounding page sections intact.
-      // Remove only its old day-by-day content, then place the refreshed panel inside it.
-      const oldPanel = planSection.querySelector(".panel");
-      if (oldPanel) oldPanel.remove();
-      const oldIntro = planSection.querySelector(".section-head p");
-      if (oldIntro) oldIntro.textContent = "The trip, day by day — with the dinner vote in one place.";
-      planSection.appendChild(panel);
-    } else {
-      const main = document.querySelector("main") || document.body;
-      main.appendChild(panel);
+    // Harry's House contains only the shared Airbnb wishlist link.
+    rename("stays","Harry’s House","Home base","One shared wishlist for the five of us.");
+    const stays=byId("stays");
+    if(stays){
+      ["stayCards","stayChoices","stayMessage","saveStay"].forEach(id=>{const el=byId(id);if(el)el.remove()});
+      Array.from(stays.querySelectorAll(".info")).forEach(el=>{if(/budget target|queen beds|nightly ceilings/i.test(el.textContent))el.remove()});
+      const link=document.createElement("a");link.href="https://www.airbnb.com/l/XOARy0ZT";link.target="_blank";link.rel="noopener noreferrer";link.textContent="OPEN THE AIRBNB WISHLIST ↗";
+      link.style.cssText="display:inline-block;margin:16px 0 8px;padding:16px 22px;background:#ed4e9d;color:#080808;border:2px solid #080808;text-decoration:none;font-weight:900;box-shadow:4px 4px 0 #00b9e8;";
+      stays.appendChild(link);
     }
 
-    // Use the remaining lyric-inspired section names on their relevant itinerary moments.
-    const showHeading = Array.from(panel.querySelectorAll("h3")).find(function(h) { return /Hangover Chasing/i.test(h.textContent); });
-    if (showHeading) showHeading.textContent = "Hangover Chasing";
-    const cubsHeading = Array.from(panel.querySelectorAll("h3")).find(function(h) { return /Daydreaming/i.test(h.textContent); });
-    if (cubsHeading) cubsHeading.textContent = "Daydreaming";
-    // Label the group vote section within the itinerary.
-    const voteTitle = dinnerVote.querySelector("h3");
-    if (voteTitle) voteTitle.textContent = "Meet Me in the Hallway · Dinner Vote";
+    // Remove outfit claiming and the standalone group-vote section.
+    const looks=byId("looks");if(looks)looks.remove();
+    const oldDinner=byId("dinner-vote-shortlist");if(oldDinner)oldDinner.remove();
 
-    // Remove obsolete outfit references and any orphaned links.
-    Array.from(document.querySelectorAll("a,button,[role='button']")).forEach(function(el) {
-      if (/lewk|claim your look|claim your outfit/i.test((el.textContent || "").trim())) {
-        const container = el.closest("section,article,[class*='card']") || el;
-        container.remove();
-      }
-    });
+    // Late Night Talking is the itinerary. Rebuild only the content inside #plan.
+    const plan=byId("plan");
+    if(plan){
+      rename("plan","Late Night Talking","The itinerary","A loose plan built around great food, classic Chicago moments, and room to wander.");
+      Array.from(plan.querySelectorAll(".panel,#late-night-talking-itinerary,#late-night-talking-accordion")).forEach(el=>el.remove());
+      const wrap=document.createElement("div");wrap.className="panel";wrap.style.cssText="padding:30px!important;";
+      const days=[
+        ["FRIDAY · MAY 28","Touchdown","Arrivals, check in, unpack, and a quick provisions run. Keep dinner casual and close to home."],
+        ["SATURDAY · MAY 29","A Little Taste of Chicago","Brunch, then an architecture river cruise or Riverwalk wander. Leave breathing room before dinner."],
+        ["SUNDAY · MAY 30","The Long Lunch","Sleep in, brunch, and explore one neighborhood. Keep the afternoon open for shops, coffee, and a patio."],
+        ["MONDAY · MAY 31","Hangover Chasing","Concert day. Coffee, slow brunch, downtime at the house, then get ready together. Early dinner and a comfortable buffer for Soldier Field. Harry Styles · Together, Together · 7:45 PM CT."],
+        ["TUESDAY · JUNE 1","Recovery, Gently","Sleep in. Late brunch, lakefront stroll, museum, shopping, or absolutely nothing. Keep dinner flexible."],
+        ["WEDNESDAY · JUNE 2","Parting Is Such Sweet Sorrow","Breakfast, pack up, and departures for the No Cubs crew."],
+        ["THURSDAY · JUNE 3","Daydreaming","Cubs extension: Wrigleyville and the Dodgers series. Game time TBD; no flights home today."],
+        ["FRIDAY · JUNE 4","One Last Chicago Morning","Coffee, breakfast, pack up, and departures for the Cubs extension crew."]
+      ];
+      days.forEach(day=>{
+        const card=document.createElement("article");card.style.cssText="padding:22px 24px;margin:0 0 16px;border:1px solid #dedbd4;background:#fff;";
+        const date=document.createElement("div");date.textContent=day[0];date.style.cssText="font-size:11px;letter-spacing:.14em;font-weight:800;opacity:.65;margin-bottom:8px;";
+        const title=document.createElement("h3");title.textContent=day[1];title.style.cssText="font-size:21px;margin:0 0 8px;";
+        const body=document.createElement("p");body.textContent=day[2];body.style.cssText="margin:0;line-height:1.7;";
+        card.append(date,title,body);wrap.appendChild(card);
+      });
+      const dinner=document.createElement("div");dinner.style.cssText="margin-top:34px;padding-top:28px;border-top:2px solid #dedbd4;";
+      const dh=document.createElement("h3");dh.textContent="Grapejuice · Dinner shortlist";dh.style.cssText="font-size:24px;margin:0 0 8px;";
+      const intro=document.createElement("p");intro.textContent="A few dinner ideas to narrow down together. These are shortlist options, not reservations.";intro.style.cssText="margin:0 0 18px;line-height:1.7;";
+      dinner.append(dh,intro);
+      [["Monteverde","West Loop · Italian · handmade pasta","The special-occasion pasta night."],["Cha-Chin","Peruvian-Chinese chifa · shareable plates","A lively, share-and-try-something-new option."],["Gingie","Contemporary American-Japanese","A polished dinner option."],["Gilda","West Town · Basque pintxos","Small plates and a lively atmosphere."],["Hooligan","Logan Square · modern Midwestern","A chef-driven neighborhood bistro."]].forEach(item=>{
+        const row=document.createElement("article");row.style.cssText="padding:18px 20px;margin:0 0 12px;border:1px solid #dedbd4;background:#fff;";
+        const name=document.createElement("h4");name.textContent=item[0];name.style.cssText="font-size:18px;margin:0 0 4px;";
+        const meta=document.createElement("div");meta.textContent=item[1];meta.style.cssText="font-size:12px;font-weight:700;opacity:.72;margin-bottom:6px;";
+        const note=document.createElement("p");note.textContent=item[2];note.style.cssText="margin:0;line-height:1.6;";
+        row.append(name,meta,note);dinner.appendChild(row);
+      });
+      wrap.appendChild(dinner);plan.appendChild(wrap);
+    }
 
-    document.body.appendChild(albumCard);
+    // Remove any old injected duplicates; the only dinner list is now inside Late Night Talking.
+    ["late-night-talking-itinerary","late-night-talking-accordion","airbnb-wishlist-feature"].forEach(id=>{const el=byId(id);if(el)el.remove()});
+    const albumCard=document.createElement("section");albumCard.setAttribute("aria-label","The soundtrack to our Chicago era");
+    albumCard.style.cssText="max-width:1110px;margin:36px auto 30px;padding:28px 30px;border:1px solid #dedbd4;background:#fff;display:flex;gap:22px;align-items:center;flex-wrap:wrap;box-sizing:border-box;";
+    const albumCopy=document.createElement("div");albumCopy.style.cssText="flex:1 1 230px;min-width:210px;";
+    const eyebrow=document.createElement("div");eyebrow.textContent="THE SOUNDTRACK TO OUR CHICAGO ERA";eyebrow.style.cssText="font-size:11px;letter-spacing:.16em;font-weight:800;margin-bottom:10px;";
+    const albumTitle=document.createElement("div");albumTitle.textContent="Kiss All the Time. Disco, Occasionally.";albumTitle.style.cssText="font-size:21px;font-weight:800;margin-bottom:5px;";
+    const artist=document.createElement("div");artist.textContent="Harry Styles";artist.style.cssText="font-size:14px;margin-bottom:14px;";
+    albumCopy.append(eyebrow,albumTitle,artist);
+    const player=document.createElement("iframe");player.src="https://open.spotify.com/embed/album/69BqE1V8Bzb9GCyeP1fFeR?utm_source=generator";player.title="Kiss All the Time. Disco, Occasionally. by Harry Styles";player.loading="lazy";player.style.cssText="border:0;width:100%;max-width:340px;height:152px;flex:1 1 280px;";
+    albumCard.append(albumCopy,player);document.body.appendChild(albumCard);
+
   } catch (error) {
     console.error("Trip planner loading error:", error);
     document.body.innerHTML = '<p style="font-family:Arial;padding:30px">The trip planner could not load. Please try again shortly.</p><pre style="white-space:pre-wrap;padding:0 30px;font:12px monospace"></pre>';
