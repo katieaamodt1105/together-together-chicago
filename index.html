@@ -362,7 +362,7 @@
     function rename(id,title,ttEyebrow,description){
       const el=byId(id);if(!el)return;
       const h=el.querySelector(".section-head h2");if(h)h.textContent=title;
-      const e=el.querySelector(".section-head .ttEyebrow");if(e&&ttEyebrow)e.textContent=ttEyebrow;
+      const e=el.querySelector(".section-head .eyebrow");if(e&&ttEyebrow)e.textContent=ttEyebrow;
       const p=el.querySelector(".section-head p");if(p&&description)p.textContent=description;
     }
 
