@@ -342,6 +342,48 @@
       }
     });
 
+
+    // Move refreshed material into the existing accordion sections.
+    const accordionPanels = Array.from(document.querySelectorAll("details"));
+    function panelFor(label) {
+      return accordionPanels.find(function(panel) {
+        const summary = panel.querySelector("summary");
+        return summary && (summary.textContent || "").toLowerCase().includes(label.toLowerCase());
+      });
+    }
+    function renameSummary(panel, title) {
+      const summary = panel && panel.querySelector("summary");
+      if (summary) summary.textContent = title;
+    }
+    const groupPanel = panelFor("Meet Me in the Hallway") || panelFor("group decisions") || panelFor("vote");
+    const stayPanel = panelFor("Harry’s House") || panelFor("Harry's House") || panelFor("stay") || panelFor("accommodation");
+    const itineraryPanel = panelFor("Late Night Talking") || panelFor("itinerary") || panelFor("plan");
+    const flightPanel = panelFor("Satellite") || panelFor("flight");
+    const foodPanel = panelFor("Grapejuice") || panelFor("food");
+    if (groupPanel && dinnerVote.parentNode !== groupPanel) groupPanel.appendChild(dinnerVote);
+    if (itineraryPanel) {
+      const oldItineraryHeading = itinerary.querySelector("h2");
+      if (oldItineraryHeading) oldItineraryHeading.textContent = "The Chicago itinerary";
+      Array.from(itineraryPanel.children).forEach(function(child) {
+        if (child.tagName.toLowerCase() !== "summary" && child !== itinerary) child.remove();
+      });
+      if (itinerary.parentNode !== itineraryPanel) itineraryPanel.appendChild(itinerary);
+    }
+    if (stayPanel) {
+      const wishlist = document.getElementById("airbnb-wishlist-feature");
+      if (wishlist && wishlist.parentNode !== stayPanel) stayPanel.appendChild(wishlist);
+    }
+    const outfitPanel = panelFor("Fine Line") || panelFor("lewk") || panelFor("outfit");
+    if (outfitPanel) outfitPanel.remove();
+    Array.from(document.querySelectorAll("a")).forEach(function(link) {
+      if (/lewk|claim your look|claim your outfit/i.test((link.textContent || "").trim())) link.remove();
+    });
+    renameSummary(flightPanel, "Satellite");
+    renameSummary(stayPanel, "Harry’s House");
+    renameSummary(groupPanel, "Meet Me in the Hallway");
+    renameSummary(itineraryPanel, "Late Night Talking");
+    renameSummary(foodPanel, "Grapejuice");
+
     document.body.appendChild(albumCard);
   } catch (error) {
     console.error("Trip planner loading error:", error);
