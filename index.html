@@ -44,13 +44,58 @@
       }
     });
 
-    // Remove the standalone outfit section requested earlier.
-    Array.from(document.querySelectorAll("h1,h2,h3,h4")).forEach(function(h) {
-      if (/^(the lewk|the look|outfits|what to wear)$/i.test((h.textContent || "").trim())) {
-        const section = h.closest("section,article") || h.parentElement;
-        if (section) section.remove();
-      }
+    // Preserve the original trip content, including the saved Airbnb shortlist.
+    // Do not remove broad section wrappers based on a nested heading.
+
+    // Add dinner candidates for the group vote under Meet Me in the Hallway.
+    const dinnerVote = document.createElement("section");
+    dinnerVote.id = "dinner-vote-shortlist";
+    dinnerVote.style.cssText = "max-width:980px;margin:22px auto;padding:0 18px;color:inherit;font-family:inherit;";
+    const dinnerTitle = document.createElement("h3");
+    dinnerTitle.textContent = "Dinner Vote";
+    dinnerTitle.style.cssText = "font-size:20px;margin:0 0 5px;";
+    const dinnerIntro = document.createElement("p");
+    dinnerIntro.textContent = "Pick the dinner you’re most excited about. These are shortlist options, not reservations; we’ll narrow by the Airbnb neighborhood before booking.";
+    dinnerIntro.style.cssText = "font-size:13px;line-height:1.55;opacity:.75;margin:0 0 14px;max-width:720px;";
+    dinnerVote.append(dinnerTitle,dinnerIntro);
+    const dinnerOptions = [
+      {name:"Monteverde",area:"West Loop",style:"Italian · handmade pasta",note:"The special-occasion pasta night."},
+      {name:"Cha-Chin",area:"River North",style:"Peruvian-Chinese chifa · shareable plates",note:"A newer opening with dumplings, wok-fired dishes, rice and noodles."},
+      {name:"Gingie",area:"River North",style:"Contemporary American-Japanese",note:"A polished, more dressed-up dinner option."},
+      {name:"Gilda",area:"West Town",style:"Basque pintxos · small plates",note:"A lively, snack-and-share style evening."},
+      {name:"Hooligan",area:"Logan Square",style:"Modern Midwestern · French technique",note:"A chef-driven neighborhood bistro with Great Lakes ingredients."}
+    ];
+    dinnerOptions.forEach(function(option,index) {
+      const card=document.createElement("article");
+      card.style.cssText="display:flex;gap:12px;align-items:flex-start;margin:0 0 9px;padding:13px 15px;border:1px solid rgba(120,105,90,.2);border-radius:12px;background:rgba(248,244,237,.72);color:#292521;";
+      const number=document.createElement("div");
+      number.textContent=String(index+1).padStart(2,"0");
+      number.style.cssText="font-size:11px;font-weight:700;letter-spacing:.1em;opacity:.55;padding-top:3px;";
+      const copy=document.createElement("div");
+      copy.style.cssText="min-width:0;flex:1;";
+      const name=document.createElement("div");
+      name.textContent=option.name;
+      name.style.cssText="font-size:15px;font-weight:700;margin-bottom:2px;";
+      const meta=document.createElement("div");
+      meta.textContent=option.area+" · "+option.style;
+      meta.style.cssText="font-size:11px;font-weight:600;opacity:.7;margin-bottom:4px;";
+      const note=document.createElement("div");
+      note.textContent=option.note;
+      note.style.cssText="font-size:12px;line-height:1.45;opacity:.82;";
+      copy.append(name,meta,note);
+      card.append(number,copy);
+      dinnerVote.appendChild(card);
     });
+    const dinnerFoot=document.createElement("p");
+    dinnerFoot.textContent="Group vote shortlist · Final choice will depend on where we stay and the group’s availability.";
+    dinnerFoot.style.cssText="font-size:11px;opacity:.62;line-height:1.5;margin:10px 2px 0;";
+    dinnerVote.appendChild(dinnerFoot);
+    const groupHeading=Array.from(document.querySelectorAll("h1,h2,h3")).find(function(h){return (h.textContent||"").trim()==="Meet Me in the Hallway";});
+    if(groupHeading){
+      const groupSection=groupHeading.closest("section,article")||groupHeading.parentElement;
+      if(groupSection&&groupSection.parentNode) groupSection.parentNode.insertBefore(dinnerVote,groupSection.nextSibling);
+      else document.body.appendChild(dinnerVote);
+    } else document.body.appendChild(dinnerVote);
 
     // Add a relaxed, food-led itinerary to the existing trip page.
     const itinerary = document.createElement("section");
@@ -66,8 +111,8 @@
 
     const days = [
       {date:"FRIDAY · MAY 28",title:"Touchdown",body:"Arrivals, check in at Harry’s House, unpack, and do a quick provisions run. Keep dinner casual and close to home so nobody has to rally after travel.",food:"Food idea: easy takeout or a neighborhood spot once everyone’s landed."},
-      {date:"SATURDAY · MAY 29",title:"A Little Taste of Chicago",body:"Ease into the day with a proper brunch, then take an architecture river cruise or wander the Riverwalk. Leave a little breathing room before a memorable group dinner.",food:"Food anchor: Beatrix for brunch; Monteverde in the West Loop for a special pasta dinner. Book the dinner when reservations open."},
-      {date:"SUNDAY · MAY 30",title:"The Long Lunch",body:"Sleep in, have a leisurely brunch, and explore one neighborhood rather than trying to cover the whole city. Keep the afternoon open for shops, coffee, and a patio if the weather cooperates.",food:"Food idea: choose one neighborhood meal and one treat stop. Save room for Chicago-style deep dish if the group wants the classic."},
+      {date:"SATURDAY · MAY 29",title:"A Little Taste of Chicago",body:"Ease into the day with a proper brunch, then take an architecture river cruise or wander the Riverwalk. Leave a little breathing room before a memorable group dinner.",food:"Food anchor: choose the brunch spot by neighborhood. Dinner shortlist is open for a group vote; save Monteverde for a dedicated West Loop evening if the group chooses it."},
+      {date:"SUNDAY · MAY 30",title:"The Long Lunch",body:"Sleep in, have a leisurely brunch, and explore one neighborhood rather than trying to cover the whole city. Keep the afternoon open for shops, coffee, and a patio if the weather cooperates.",food:"Food idea: choose one neighborhood meal and one treat stop. Keep this day flexible; the dinner vote will help decide which night we head to the West Loop."},
       {date:"MONDAY · MAY 31",title:"Hangover Chasing",body:"Concert day. No ambitious sightseeing: coffee, a slow brunch, downtime at the house, then get ready together. Aim for an early dinner and leave a comfortable travel buffer to Soldier Field.",food:"Harry Styles · Together, Together Tour · Soldier Field · 7:45 PM. Early dinner reservation recommended; confirm venue entry and transport details closer to the show."},
       {date:"TUESDAY · JUNE 1",title:"Recovery, Gently",body:"Sleep in. Coffee and a late brunch, then choose between a lakefront stroll, a low-key museum visit, shopping, or doing absolutely nothing. A final group dinner can be the one planned event.",food:"Food idea: make this the flexible meal day—follow a recommendation from the group instead of committing to a second big reservation."},
       {date:"WEDNESDAY · JUNE 2",title:"Parting Is Such Sweet Sorrow",body:"Breakfast, pack up, and departures for the No Cubs crew. Keep the morning simple and leave time for airport transfers."},
