@@ -44,6 +44,14 @@
       }
     });
 
+    // Remove the standalone outfit section requested earlier.
+    Array.from(document.querySelectorAll("h1,h2,h3,h4")).forEach(function(h) {
+      if (/^(the lewk|the look|outfits|what to wear)$/i.test((h.textContent || "").trim())) {
+        const section = h.closest("section,article") || h.parentElement;
+        if (section) section.remove();
+      }
+    });
+
     // Add a relaxed, food-led itinerary to the existing trip page.
     const itinerary = document.createElement("section");
     itinerary.id = "late-night-talking-itinerary";
@@ -98,8 +106,10 @@
     });
     if (oldItineraryHeading) {
       const oldSection = oldItineraryHeading.closest("section,article") || oldItineraryHeading.parentElement;
-      if (oldSection && oldSection.parentNode) oldSection.parentNode.insertBefore(itinerary, oldSection);
-      else document.body.appendChild(itinerary);
+      if (oldSection && oldSection.parentNode) {
+        oldSection.parentNode.insertBefore(itinerary, oldSection);
+        oldSection.remove();
+      } else document.body.appendChild(itinerary);
     } else {
       const main = document.querySelector("main") || document.body;
       main.appendChild(itinerary);
