@@ -12,7 +12,7 @@
 (async function () {
   try {
     const parts = await Promise.all([0, 1, 2, 3].map(async function (i) {
-      const response = await fetch("./payload/part-" + i + ".txt?v=20261209a", { cache: "no-store" });
+      const response = await fetch("./payload/part-" + i + ".txt?v=20261209b", { cache: "force-cache" });
       if (!response.ok) throw new Error("Could not load planner data (part " + i + ", HTTP " + response.status + ")");
       return response.text();
     }));
