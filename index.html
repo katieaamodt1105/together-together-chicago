@@ -24,10 +24,10 @@
     document.write(html);
     document.close();
 
-    // Add the compact album feature after the planner has loaded.
+    // Album / playlist is the trip's closing-credits feature at the bottom.
     const albumCard = document.createElement("section");
     albumCard.setAttribute("aria-label", "Harry Styles latest album");
-    albumCard.style.cssText = "max-width:980px;margin:18px auto;padding:18px 20px;border:1px solid rgba(90,75,65,.18);border-radius:16px;background:#f7f1e8;color:#292521;display:flex;gap:18px;align-items:center;flex-wrap:wrap;box-sizing:border-box;font-family:inherit;";
+    albumCard.style.cssText = "max-width:980px;margin:34px auto 24px;padding:18px 20px;border:1px solid rgba(90,75,65,.18);border-radius:16px;background:#f7f1e8;color:#292521;display:flex;gap:18px;align-items:center;flex-wrap:wrap;box-sizing:border-box;font-family:inherit;";
     const albumCopy = document.createElement("div");
     albumCopy.style.cssText = "flex:1 1 230px;min-width:210px;";
     const eyebrow = document.createElement("div");
@@ -57,28 +57,31 @@
     player.setAttribute("allow", "autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture");
     player.style.cssText = "border:0;border-radius:12px;width:100%;max-width:340px;height:152px;flex:1 1 280px;";
     albumCard.append(albumCopy, player);
-    const siteHeader = document.querySelector("body header");
-    if (siteHeader && siteHeader.parentNode) siteHeader.parentNode.insertBefore(albumCard, siteHeader.nextSibling);
-    else document.body.insertBefore(albumCard, document.body.firstChild);
 
-    // Small, fan-coded lyric Easter eggs tucked into relevant trip sections.
-    const lyricNotes = [
-      { terms: ["itinerary", "plans"], phrase: "hangover chasing", song: "Coming Up Roses" },
-      { terms: ["nightlife", "going out", "karaoke"], phrase: "DJs don't dance no more", song: "Dance No More" },
-      { terms: ["group", "together"], phrase: "we belong together", song: "Aperture" }
-    ];
-    const headings = Array.from(document.querySelectorAll("h1,h2,h3,h4"));
-    lyricNotes.forEach(function(note) {
-      const heading = headings.find(function(el) {
-        const t = (el.textContent || "").toLowerCase();
-        return note.terms.some(function(term) { return t.includes(term); });
-      });
-      if (!heading || !heading.parentNode) return;
-      const tag = document.createElement("div");
-      tag.textContent = "“" + note.phrase + "”  ·  " + note.song;
-      tag.style.cssText = "font-size:11px;letter-spacing:.04em;opacity:.62;margin:5px 0 12px;font-style:italic;";
-      heading.insertAdjacentElement("afterend", tag);
+    // Rename the itinerary section with a lyric-inspired title.
+    const allHeadings = Array.from(document.querySelectorAll("h1,h2,h3,h4"));
+    const itineraryHeading = allHeadings.find(function(el) {
+      return /itinerary|the plan|trip plans/i.test(el.textContent || "");
     });
+    if (itineraryHeading) {
+      itineraryHeading.textContent = "Late Night Talking";
+      itineraryHeading.setAttribute("aria-label", "Late Night Talking itinerary");
+      const concertTag = document.createElement("div");
+      concertTag.style.cssText = "font-size:11px;letter-spacing:.13em;text-transform:uppercase;opacity:.68;margin:6px 0 4px;font-weight:700;";
+      concertTag.textContent = "MONDAY, MAY 31 · SOLDIER FIELD";
+      const concertTitle = document.createElement("h3");
+      concertTitle.textContent = "Hangover Chasing";
+      concertTitle.style.cssText = "font-size:20px;margin:4px 0 6px;";
+      const concertDetail = document.createElement("p");
+      concertDetail.textContent = "Harry Styles · Together, Together Tour · 7:45 PM";
+      concertDetail.style.cssText = "font-size:13px;opacity:.78;margin:0 0 14px;";
+      itineraryHeading.insertAdjacentElement("afterend", concertTag);
+      concertTag.insertAdjacentElement("afterend", concertTitle);
+      concertTitle.insertAdjacentElement("afterend", concertDetail);
+    }
+
+    // Remove the previous generic lyric callouts; keep the lyric titles purposeful.
+    document.body.appendChild(albumCard);
   } catch (error) {
     console.error("Trip planner loading error:", error);
     document.body.innerHTML = '<p style="font-family:Arial;padding:30px">The trip planner could not load. Please try again shortly.</p><pre style="white-space:pre-wrap;padding:0 30px;font:12px monospace"></pre>';
