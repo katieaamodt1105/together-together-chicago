@@ -425,8 +425,18 @@
       panelContent.appendChild(node);
     });
     panel.append(summary, panelContent);
-    if (planSection) planSection.replaceWith(panel);
-    else document.body.appendChild(panel);
+    if (planSection) {
+      // Keep the original planner section and all surrounding page sections intact.
+      // Remove only its old day-by-day content, then place the refreshed panel inside it.
+      const oldPanel = planSection.querySelector(".panel");
+      if (oldPanel) oldPanel.remove();
+      const oldIntro = planSection.querySelector(".section-head p");
+      if (oldIntro) oldIntro.textContent = "The trip, day by day — with the dinner vote in one place.";
+      planSection.appendChild(panel);
+    } else {
+      const main = document.querySelector("main") || document.body;
+      main.appendChild(panel);
+    }
 
     // Use the remaining lyric-inspired section names on their relevant itinerary moments.
     const showHeading = Array.from(panel.querySelectorAll("h3")).find(function(h) { return /Hangover Chasing/i.test(h.textContent); });
