@@ -135,7 +135,8 @@
       { pattern: /flight|travel|getting there/i, title: "Satellite", subtitle: "Flights & getting to Chicago" },
       { pattern: /airbnb|accommodation|where (we|you)'?re staying|stay options|lodging/i, title: "Harry’s House", subtitle: "Where we’re staying" },
       { pattern: /food|restaurant|dining|reservation/i, title: "Grapejuice", subtitle: "Food, coffee & reservations" },
-      { pattern: /vote|group plan|decision|poll/i, title: "Meet Me in the Hallway", subtitle: "Group plans & voting" }
+      { pattern: /vote|group plan|decision|poll/i, title: "Meet Me in the Hallway", subtitle: "Group plans & voting" },
+      { pattern: /itinerary|trip plan|day.?by.?day|daily plan|schedule/i, title: "Late Night Talking", subtitle: "The Chicago trip, day by day" }
     ];
     Array.from(document.querySelectorAll("h1,h2,h3")).forEach(function(h) {
       const text = (h.textContent || "").trim();
@@ -252,19 +253,21 @@
     itineraryFoot.style.cssText = "font-size:11px;opacity:.62;line-height:1.5;margin:10px 2px 0;";
     itinerary.appendChild(itineraryFoot);
 
-    // Place the itinerary inside the existing trip-plan area, not at the end of the document.
-    const oldItineraryHeading = Array.from(document.querySelectorAll("h1,h2,h3,h4")).find(function(h) {
-      const t=(h.textContent||"").trim();
-      return /itinerary|trip plan|day.?by.?day|daily plan|schedule|the plan/i.test(t) && t!=="Late Night Talking";
+    // The itinerary belongs inside the section branded Late Night Talking.
+    // The source section heading is renamed above; attach the content to that section.
+    const lateNightHeading = Array.from(document.querySelectorAll("h1,h2,h3,h4")).find(function(h) {
+      return (h.textContent||"").trim() === "Late Night Talking";
     });
-    const oldSection = oldItineraryHeading && (oldItineraryHeading.closest("section,article") || oldItineraryHeading.parentElement);
-    if(oldSection) {
-      oldSection.appendChild(itinerary);
+    const lateNightSection = lateNightHeading && (lateNightHeading.closest("section,article") || lateNightHeading.parentElement);
+    if(lateNightSection) {
+      lateNightSection.appendChild(itinerary);
     } else {
-      const group = Array.from(document.querySelectorAll("h1,h2,h3,h4")).find(function(h) {
-        return /Meet Me in the Hallway/i.test(h.textContent||"");
+      // If the original page has no dedicated itinerary heading, create the branded section
+      // immediately before group planning rather than leaving it at the bottom.
+      const groupHeading = Array.from(document.querySelectorAll("h1,h2,h3,h4")).find(function(h) {
+        return (h.textContent||"").trim() === "Meet Me in the Hallway";
       });
-      const groupSection = group && (group.closest("section,article") || group.parentElement);
+      const groupSection = groupHeading && (groupHeading.closest("section,article") || groupHeading.parentElement);
       const main = document.querySelector("main") || document.body;
       if(groupSection && groupSection.parentNode) groupSection.parentNode.insertBefore(itinerary,groupSection);
       else main.insertBefore(itinerary,main.firstChild);
