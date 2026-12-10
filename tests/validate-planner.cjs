@@ -24,10 +24,25 @@ const innerScripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)]
 if (!innerScripts.length) throw new Error('No application script found in decompressed planner.');
 const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'tt-module-'));
 for (const [i, source] of innerScripts.entries()) {
+  // Validate both the upstream module and the exact runtime-patched module.
   const file = path.join(temp, 'planner-' + i + '.mjs');
   fs.writeFileSync(file, source);
-  const check = spawnSync(process.execPath, ['--check', file], { encoding: 'utf8' });
-  if (check.status !== 0) throw new Error('Planner module syntax failed: ' + (check.stderr || check.stdout));
+  let check = spawnSync(process.execPath, ['--check', file], { encoding: 'utf8' });
+  if (check.status !== 0) throw new Error('Original planner module syntax failed: ' + (check.stderr || check.stdout));
+  let patched = source;
+  const stateNew = declaration.replace(';const $=', ';let lastSynced=structuredClone(DEF),syncQueue=Promise.resolve();const $=');
+  if (!patched.includes(declaration) || !patched.includes(';const $=')) throw new Error('State patch anchor changed.');
+  patched = patched.replace(declaration, stateNew);
+  if (!patched.includes(mergeOld)) throw new Error('Merge patch anchor changed.');
+  patched = patched.replace(mergeOld, mergeOld.slice(0, -1) + ';lastSynced=structuredClone(s)}');
+  const persistNew = "function persist(){localStorage.setItem('tt-local',JSON.stringify(s));if(!shared||!db)return;clearTimeout(saveT);saveT=setTimeout(()=>{syncQueue=syncQueue.then(async()=>{writing=true;const cur=structuredClone(s),prev=structuredClone(lastSynced),maps=['dateVotes','stayVotes','lookVotes'];for(const key of maps){for(const person of N){if(JSON.stringify(cur[key]?.[person]??null)!==JSON.stringify(prev[key]?.[person]??null)){const value=cur[key]?.[person]??null;const{error}=await db.rpc('tt_set_person_value',{p_bucket:key,p_person:person,p_value:value});if(error)throw error;lastSynced[key]??={};lastSynced[key][person]=value}}}for(const key of ['days','stays','check','notes','lookNotes']){if(JSON.stringify(cur[key])!==JSON.stringify(prev[key])){const{error}=await db.rpc('tt_set_trip_value',{p_key:key,p_value:cur[key]});if(error)throw error;lastSynced[key]=structuredClone(cur[key])}}for(const person of N){if(JSON.stringify(cur.flights[person])!==JSON.stringify(prev.flights[person])){const{error}=await db.rpc('tt_update_traveler_flight',{p_person:person,p_flight:cur.flights[person]});if(error)throw error;lastSynced.flights[person]=structuredClone(cur.flights[person])}}status('Shared changes saved',true);writing=false}).catch(e=>{writing=false;console.warn('Atomic shared save failed',e);status('Local save only · apply the companion SQL migration',false)})},300)}";
+  if (!patched.includes(persistOld)) throw new Error('Persist patch anchor changed.');
+  patched = patched.replace(persistOld, persistNew);
+  if (!patched.includes(initOld)) throw new Error('Init patch anchor changed.');
+  patched = patched.replace(initOld, initOld.replace("else{const{error:e}=await db.from('trip_data').upsert({id:1,data:s});if(e)throw e}", "else throw new Error('Shared trip record is not initialized; no existing data was overwritten.')"));
+  fs.writeFileSync(file, patched);
+  check = spawnSync(process.execPath, ['--check', file], { encoding: 'utf8' });
+  if (check.status !== 0) throw new Error('Runtime-patched planner module syntax failed: ' + (check.stderr || check.stdout));
 }
 const sql = fs.readFileSync(path.join(root, 'supabase/migrations/20261209_atomic_trip_updates.sql'), 'utf8');
 for (const fn of ['tt_set_person_value','tt_set_trip_value','tt_update_traveler_flight','tt_add_moodboard_item','tt_remove_moodboard_item']) {
