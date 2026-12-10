@@ -16,6 +16,7 @@ for (const [name, anchor] of [['state declaration',declaration],['merge function
 }
 const outerScripts = [...index.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(m => m[1]);
 if (!outerScripts.length) throw new Error('No loader script found in index.html.');
+for (const marker of ['together-together-tour-theme','Late Night Talking','ttAlbumCard','flightCards']) { if (!index.includes(marker)) throw new Error('Existing planner customization was lost: ' + marker); }
 for (const source of outerScripts) new vm.Script(source, { filename: 'index.html loader' });
 const innerScripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(m => m[1]);
 if (!innerScripts.length) throw new Error('No application script found in decompressed planner.');
