@@ -1,261 +1,58 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#f3efe8">
-<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta http-equiv="Pragma" content="no-cache">
-<meta http-equiv="Expires" content="0">
-<title>Together, Together — Chicago 2027</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0a0a0a">
+  <meta name="description" content="Five friends, one Harry Styles show, and a Chicago weekend. Together, Together — May 2027.">
+  <title>Together, Together — Chicago 2027</title>
+  <style>
+    :root { color-scheme: light; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; background: #0a0a0a; color: #f7f2ec; font: 500 15px/1.5 Arial, sans-serif; }
+    main { width: min(100%, 520px); text-align: center; }
+    .mark { font: 900 clamp(30px, 8vw, 48px)/.95 Arial Black, Impact, sans-serif; letter-spacing: -.06em; text-transform: uppercase; }
+    .mark span { color: #f263a8; }
+    p { color: #c8c1bb; }
+    .bar { height: 7px; margin: 24px auto; max-width: 180px; background: linear-gradient(90deg,#f263a8 0 25%,#f58e3c 25% 50%,#35b558 50% 75%,#2ea8df 75%); }
+    #error { color: #ffb4b4; overflow-wrap: anywhere; }
+  </style>
 </head>
 <body>
-<p style="font-family:Arial;padding:30px">Loading the trip planner…</p>
-<script>
-(async function () {
-  try {
-    const parts = await Promise.all([0, 1, 2, 3].map(async function (i) {
-      const response = await fetch("./payload/part-" + i + ".txt?v=20261209b", { cache: "no-store" });
-      if (!response.ok) throw new Error("Could not load planner data (part " + i + ", HTTP " + response.status + ")");
-      return response.text();
-    }));
-    const compressed = Uint8Array.from(atob(parts.join("")), function (c) { return c.charCodeAt(0); });
-    const stream = new Blob([compressed]).stream().pipeThrough(new DecompressionStream("gzip"));
-    const html = await new Response(stream).text();
-    if (!html || html.indexOf("<html") === -1) throw new Error("Planner data did not decompress correctly.");
-    document.open();
-    document.write(html);
-    document.close();
-
-    // Apply the Together, Together tour visual system to the existing planner.
-    // This is a visual skin only: it does not add, remove, or relocate trip content.
-    const tourTheme = document.createElement("style");
-    tourTheme.id = "together-together-tour-theme";
-    tourTheme.textContent = `
-      :root {
-        color-scheme: light;
-        --tt-ink: #080808;
-        --tt-paper: #f6f3ee;
-        --tt-white: #fff;
-        --tt-pink: #ed4e9d;
-        --tt-cyan: #00b9e8;
-        --tt-green: #37b34a;
-        --tt-orange: #ff861b;
-        --tt-line: #dedbd4;
+  <main aria-live="polite">
+    <div class="mark">Together<span>,</span><br>together ✳</div>
+    <div class="bar"></div>
+    <p id="message">Loading the Chicago trip planner…</p>
+    <p id="error" hidden></p>
+  </main>
+  <script>
+    (async function () {
+      const message = document.getElementById('message');
+      const error = document.getElementById('error');
+      try {
+        const version = '20261209c';
+        const parts = await Promise.all([0, 1, 2, 3].map(async function (i) {
+          const response = await fetch('./payload/part-' + i + '.txt?v=' + version, { cache: 'no-store' });
+          if (!response.ok) throw new Error('Planner data part ' + i + ' returned HTTP ' + response.status + '.');
+          return response.text();
+        }));
+        const encoded = parts.join('').replace(/\s+/g, '');
+        const binary = atob(encoded);
+        const compressed = Uint8Array.from(binary, function (character) { return character.charCodeAt(0); });
+        if (!('DecompressionStream' in window)) throw new Error('This browser does not support the planner compression format. Please update your browser.');
+        const stream = new Blob([compressed]).stream().pipeThrough(new DecompressionStream('gzip'));
+        const html = await new Response(stream).text();
+        if (!html.startsWith('<!doctype html>') || !html.includes('</html>')) throw new Error('The planner data did not pass its integrity check.');
+        document.open();
+        document.write(html);
+        document.close();
+      } catch (exception) {
+        console.error('Trip planner loading error:', exception);
+        message.textContent = 'The trip planner could not load.';
+        error.hidden = false;
+        error.textContent = exception && exception.message ? exception.message : String(exception);
       }
-      html, body {
-        background: var(--tt-paper) !important;
-        color: var(--tt-ink) !important;
-      }
-      body {
-        font-family: Arial, Helvetica, sans-serif !important;
-        line-height: 1.55;
-        padding-top: 10px !important;
-      }
-      body::before {
-        content: "";
-        display: block;
-        position: fixed;
-        z-index: 9999;
-        top: 0; left: 0; right: 0;
-        height: 9px;
-        background: linear-gradient(90deg,
-          var(--tt-pink) 0 33.333%,
-          var(--tt-cyan) 33.333% 50%,
-          var(--tt-green) 50% 75%,
-          var(--tt-orange) 75% 100%);
-      }
-      body, body * { box-sizing: border-box; }
-      h1, h2, h3, h4 {
-        font-family: Arial Black, Impact, Arial, sans-serif !important;
-        font-weight: 900 !important;
-        text-transform: uppercase !important;
-        letter-spacing: -.035em !important;
-        color: var(--tt-ink) !important;
-      }
-      h1 {
-        font-size: clamp(2.4rem, 7vw, 5.2rem) !important;
-        line-height: .92 !important;
-        max-width: 100%;
-        text-wrap: balance;
-      }
-      h2 {
-        font-size: clamp(1.45rem, 3.8vw, 2.25rem) !important;
-        line-height: 1 !important;
-        padding: 0 0 9px !important;
-        border-bottom: 7px solid var(--tt-cyan) !important;
-        margin-bottom: 16px !important;
-      }
-      h2:nth-of-type(4n + 2) { border-color: var(--tt-pink) !important; }
-      h2:nth-of-type(4n + 3) { border-color: var(--tt-green) !important; }
-      h2:nth-of-type(4n + 4) { border-color: var(--tt-orange) !important; }
-      h3, h4 { color: var(--tt-ink) !important; }
-      p, li, label, small, summary, dt, dd { color: inherit !important; }
-      section, article, [class*="card"], [class*="panel"], [class*="tile"] {
-        background: var(--tt-white) !important;
-        color: var(--tt-ink) !important;
-        border: 1px solid var(--tt-line) !important;
-        border-radius: 3px !important;
-        box-shadow: 0 3px 12px rgba(0,0,0,.045) !important;
-      }
-      a { color: #006d8b !important; font-weight: 700; text-underline-offset: 3px; }
-      a:hover { color: #b91e69 !important; }
-      button, [role="button"], input[type="submit"], input[type="button"] {
-        background: var(--tt-pink) !important;
-        color: var(--tt-ink) !important;
-        border: 2px solid var(--tt-ink) !important;
-        border-radius: 2px !important;
-        box-shadow: 3px 3px 0 var(--tt-cyan) !important;
-        font-family: Arial Black, Impact, Arial, sans-serif !important;
-        font-weight: 900 !important;
-        text-transform: uppercase !important;
-      }
-      button:hover, [role="button"]:hover, input[type="submit"]:hover {
-        background: var(--tt-green) !important;
-        box-shadow: 3px 3px 0 var(--tt-orange) !important;
-      }
-      input, select, textarea {
-        background: #fff !important;
-        color: var(--tt-ink) !important;
-        border: 1px solid #aaa59d !important;
-        border-radius: 2px !important;
-      }
-      input::placeholder, textarea::placeholder { color: #777 !important; }
-      hr { border: 0 !important; height: 7px; background: var(--tt-green) !important; }
-      img { border-radius: 2px !important; }
-      iframe { border: 1px solid var(--tt-line) !important; border-radius: 2px !important; }
-      ::selection { background: var(--tt-pink); color: var(--tt-ink); }
-      @media (max-width: 640px) {
-        body { font-size: 15px; padding-top: 9px !important; }
-        h1 { font-size: clamp(2.2rem, 12vw, 3.8rem) !important; }
-        section, article, [class*="card"], [class*="panel"] { padding-left: 14px; padding-right: 14px; }
-      }
-    `;
-    document.head.appendChild(tourTheme);
-
-    const layoutFix=document.createElement("style");
-    layoutFix.textContent=`
-      .section{padding:48px 0 38px!important}
-      .section-head{gap:26px!important;margin-bottom:26px!important}
-      .section-head p{line-height:1.7!important}
-      .section .panel{padding:36px!important}
-      .section .card-body{padding:30px!important}
-      .section .choice{padding:26px!important}
-      .section .vote-grid{gap:18px!important}
-      .section .info,.section .notice{padding:24px 26px!important;line-height:1.7!important}
-      .section input,.section select,.section textarea{padding:14px 16px!important;min-height:48px}
-      .section .btn{padding:15px 22px!important}
-      @media(max-width:700px){.section{padding:28px 0 22px!important}.section-head{display:block!important;margin-bottom:20px!important}.section-head p{margin-top:12px!important}.section .panel{padding:20px!important}.section .card-body{padding:20px!important}.section .choice{padding:17px!important}}
-    `;
-    document.head.appendChild(layoutFix);
-    function byId(id){return document.getElementById(id)}
-    function rename(id,title,ttEyebrow,description){
-      const el=byId(id);if(!el)return;
-      const h=el.querySelector(".section-head h2");if(h)h.textContent=title;
-      const e=el.querySelector(".section-head .eyebrow");if(e&&ttEyebrow)e.textContent=ttEyebrow;
-      const p=el.querySelector(".section-head p");if(p&&description)p.textContent=description;
-    }
-
-    // Flights are Satellite. Katie is driving, so remove her flight card entirely.
-    rename("flights","Satellite","Getting there","Flight planning for Kristi, Vanessa, Becca and Mel.");
-    const flightCards=byId("flightCards");
-    if(flightCards)Array.from(flightCards.children).forEach(card=>{
-      const meta=card.querySelector(".meta");
-      if(meta&&/^Katie\b/i.test(meta.textContent.trim()))card.remove();
-    });
-    const flights=byId("flights");
-    if(flights){
-      Array.from(flights.querySelectorAll(".info,.notice,p,.meta,li")).forEach(el=>{
-        if(/Katie.{0,80}\bdriv(e|ing)\b|\bdriv(e|ing)\b.{0,80}Katie/i.test(el.textContent||""))el.remove();
-      });
-      Array.from(flights.querySelectorAll("article,.card")).forEach(card=>{
-        if(/Katie/i.test(card.textContent||"") && /\bdriv(e|ing)\b/i.test(card.textContent||""))card.remove();
-      });
-    }
-
-    // Harry's House contains only the shared Airbnb wishlist link.
-    rename("stays","Harry’s House","Home base","One shared wishlist for the five of us.");
-    const stays=byId("stays");
-    if(stays){
-      ["stayCards","stayChoices","stayMessage","saveStay"].forEach(id=>{const el=byId(id);if(el)el.remove()});
-      stays.querySelectorAll(".card,.choice,.vote-grid").forEach(el=>el.remove());
-      Array.from(stays.querySelectorAll(".info")).forEach(el=>{if(/budget target|queen beds|nightly ceilings/i.test(el.textContent))el.remove()});
-      const link=document.createElement("a");link.href="https://www.airbnb.com/l/XOARy0ZT";link.target="_blank";link.rel="noopener noreferrer";link.textContent="OPEN THE AIRBNB WISHLIST ↗";
-      link.style.cssText="display:inline-block;margin:16px 0 8px;padding:16px 22px;background:#ed4e9d;color:#080808;border:2px solid #080808;text-decoration:none;font-weight:900;box-shadow:4px 4px 0 #00b9e8;";
-      stays.appendChild(link);
-    }
-
-    // Remove outfit claiming and the standalone group-vote section.
-    const looks=byId("looks");if(looks)looks.remove();
-    const oldDinner=byId("dinner-vote-shortlist");if(oldDinner)oldDinner.remove();
-
-    // Late Night Talking is the itinerary. Rebuild only the content inside #plan.
-    const plan=byId("plan");
-    if(plan){
-      rename("plan","Late Night Talking","The itinerary","A loose plan built around great food, classic Chicago moments, and room to wander.");
-      Array.from(plan.querySelectorAll(".panel,#late-night-talking-itinerary,#late-night-talking-accordion")).forEach(el=>el.remove());
-      const wrap=document.createElement("div");wrap.className="panel";wrap.style.cssText="padding:30px!important;";
-      const days=[
-        ["FRIDAY · MAY 28","Touchdown","Arrivals, check in, unpack, and a quick provisions run. Keep dinner casual and close to home."],
-        ["SATURDAY · MAY 29","A Little Taste of Chicago","Brunch, then an architecture river cruise or Riverwalk wander. Leave breathing room before dinner."],
-        ["SUNDAY · MAY 30","The Long Lunch","Sleep in, brunch, and explore one neighborhood. Keep the afternoon open for shops, coffee, and a patio."],
-        ["MONDAY · MAY 31","Hangover Chasing","Concert day. Coffee, slow brunch, downtime at the house, then get ready together. Early dinner and a comfortable buffer for Soldier Field. Harry Styles · Together, Together · 7:45 PM CT."],
-        ["TUESDAY · JUNE 1","Recovery, Gently","Sleep in. Late brunch, lakefront stroll, museum, shopping, or absolutely nothing. Keep dinner flexible."],
-        ["WEDNESDAY · JUNE 2","Parting Is Such Sweet Sorrow","Breakfast, pack up, and departures for the No Cubs crew."],
-        ["THURSDAY · JUNE 3","Daydreaming","Cubs extension: Wrigleyville and the Dodgers series. Game time TBD; no flights home today."],
-        ["FRIDAY · JUNE 4","One Last Chicago Morning","Coffee, breakfast, pack up, and departures for the Cubs extension crew."]
-      ];
-      days.forEach(day=>{
-        const card=document.createElement("article");card.style.cssText="padding:22px 24px;margin:0 0 16px;border:1px solid #dedbd4;background:#fff;";
-        const date=document.createElement("div");date.textContent=day[0];date.style.cssText="font-size:11px;letter-spacing:.14em;font-weight:800;opacity:.65;margin-bottom:8px;";
-        const title=document.createElement("h3");title.textContent=day[1];title.style.cssText="font-size:21px;margin:0 0 8px;";
-        const body=document.createElement("p");body.textContent=day[2];body.style.cssText="margin:0;line-height:1.7;";
-        card.append(date,title,body);wrap.appendChild(card);
-      });
-      const dinner=document.createElement("div");dinner.style.cssText="margin-top:34px;padding-top:28px;border-top:2px solid #dedbd4;";
-      const dh=document.createElement("h3");dh.textContent="Grapejuice · Dinner shortlist";dh.style.cssText="font-size:24px;margin:0 0 8px;";
-      const intro=document.createElement("p");intro.textContent="A few dinner ideas to narrow down together. These are shortlist options, not reservations.";intro.style.cssText="margin:0 0 18px;line-height:1.7;";
-      dinner.append(dh,intro);
-      [["Monteverde","West Loop · Italian · handmade pasta","The special-occasion pasta night."],["Cha-Chin","Peruvian-Chinese chifa · shareable plates","A lively, share-and-try-something-new option."],["Gingie","Contemporary American-Japanese","A polished dinner option."],["Gilda","West Town · Basque pintxos","Small plates and a lively atmosphere."],["Hooligan","Logan Square · modern Midwestern","A chef-driven neighborhood bistro."]].forEach(item=>{
-        const row=document.createElement("article");row.style.cssText="padding:18px 20px;margin:0 0 12px;border:1px solid #dedbd4;background:#fff;";
-        const name=document.createElement("h4");name.textContent=item[0];name.style.cssText="font-size:18px;margin:0 0 4px;";
-        const meta=document.createElement("div");meta.textContent=item[1];meta.style.cssText="font-size:12px;font-weight:700;opacity:.72;margin-bottom:6px;";
-        const note=document.createElement("p");note.textContent=item[2];note.style.cssText="margin:0;line-height:1.6;";
-        row.append(name,meta,note);dinner.appendChild(row);
-      });
-      wrap.appendChild(dinner);plan.appendChild(wrap);
-    }
-    // Keep Grapejuice nested inside Late Night Talking; remove legacy standalone food/voting sections.
-    Array.from(document.querySelectorAll(".section,section,article")).forEach(section=>{
-      if(section===plan || section.contains(plan))return;
-      const heading=section.querySelector(":scope > .section-head h1,:scope > .section-head h2,:scope > h1,:scope > h2,:scope > h3");
-      const label=(heading?.textContent||"").trim();
-      if(/^(Food|Dining|Restaurants|Grapejuice|Meet Me in the Hallway|Dinner Vote)$/i.test(label))section.remove();
-    });
-    Array.from(document.querySelectorAll("h1,h2,h3,h4")).forEach(h=>{
-      if(!/Meet Me in the Hallway|Group plans & voting|Dinner Vote/i.test(h.textContent||""))return;
-      const section=h.closest(".section,section,article");
-      if(section && section!==plan && !section.contains(plan))section.remove();
-    });
-
-    // Remove any old injected duplicates; the only dinner list is now inside Late Night Talking.
-    ["late-night-talking-itinerary","late-night-talking-accordion","airbnb-wishlist-feature"].forEach(id=>{const el=byId(id);if(el)el.remove()});
-    const ttAlbumCard=document.createElement("section");ttAlbumCard.setAttribute("aria-label","The soundtrack to our Chicago era");
-    ttAlbumCard.style.cssText="max-width:1110px;margin:36px auto 30px;padding:28px 30px;border:1px solid #dedbd4;background:#fff;display:flex;gap:22px;align-items:center;flex-wrap:wrap;box-sizing:border-box;";
-    const ttAlbumCopy=document.createElement("div");ttAlbumCopy.style.cssText="flex:1 1 230px;min-width:210px;";
-    const ttEyebrow=document.createElement("div");ttEyebrow.textContent="THE SOUNDTRACK TO OUR CHICAGO ERA";ttEyebrow.style.cssText="font-size:11px;letter-spacing:.16em;font-weight:800;margin-bottom:10px;";
-    const ttAlbumTitle=document.createElement("div");ttAlbumTitle.textContent="Kiss All the Time. Disco, Occasionally.";ttAlbumTitle.style.cssText="font-size:21px;font-weight:800;margin-bottom:5px;";
-    const ttArtist=document.createElement("div");ttArtist.textContent="Harry Styles";ttArtist.style.cssText="font-size:14px;margin-bottom:14px;";
-    ttAlbumCopy.append(ttEyebrow,ttAlbumTitle,ttArtist);
-    const ttPlayer=document.createElement("iframe");ttPlayer.src="https://open.spotify.com/embed/album/69BqE1V8Bzb9GCyeP1fFeR?utm_source=generator";ttPlayer.title="Kiss All the Time. Disco, Occasionally. by Harry Styles";ttPlayer.loading="lazy";ttPlayer.style.cssText="border:0;width:100%;max-width:340px;height:152px;flex:1 1 280px;";
-    ttAlbumCard.append(ttAlbumCopy,ttPlayer);document.body.appendChild(ttAlbumCard);
-
-  } catch (error) {
-    console.error("Trip planner loading error:", error);
-    document.body.innerHTML = '<p style="font-family:Arial;padding:30px">The trip planner could not load. Please try again shortly.</p><pre style="white-space:pre-wrap;padding:0 30px;font:12px monospace"></pre>';
-    document.querySelector("pre").textContent = String(error);
-  }
-})();
-</script>
+    })();
+  </script>
 </body>
 </html>
