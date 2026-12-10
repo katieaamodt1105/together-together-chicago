@@ -12,7 +12,7 @@ begin
   if p_bucket is null or not (p_bucket = any(allowed_buckets)) then raise exception 'Unsupported vote category.' using errcode='22023'; end if;
   if p_person is null or not (p_person = any(array['Katie','Kristi','Vanessa','Becca','Mel'])) then raise exception 'Choose one of the five trip members.' using errcode='22023'; end if;
   if p_value is null then raise exception 'Invalid vote value.' using errcode='22023'; end if;
-  update public.trip_data set data=jsonb_set(coalesce(data,'{}'::jsonb),array[p_bucket,p_person],p_value,true),updated_at=now() where id=1;
+  update public.trip_data set data=jsonb_set(jsonb_set(coalesce(data,'{}'::jsonb),array[p_bucket],coalesce(data->p_bucket,'{}'::jsonb),true),array[p_bucket,p_person],p_value,true),updated_at=now() where id=1;
   if not found then raise exception 'Trip record is not initialized.'; end if;
   return (select data from public.trip_data where id=1);
 end; $$;
