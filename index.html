@@ -86,6 +86,7 @@
  const timer=setInterval(()=>{if(document.getElementById('planList')){clearInterval(timer);document.getElementById('planList').appendChild($('tt-extras'));load().catch(e=>status('Local planner loaded. Shared extras are waiting for the SQL migration.'))}},250);
 })();
 <\/script>`;
+        extra=extra.replace('<\\/script>','<'+'/script>');
         html=html.replace('</body>',extra+'</body>');
         document.open();document.write(html);document.close();
       }catch(e){console.error(e);message.textContent='The trip planner could not load.';error.hidden=false;error.textContent=e.message||String(e)}
