@@ -1,0 +1,28 @@
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const zlib = require('node:zlib');
+const root = process.cwd();
+const index = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const parts = [0,1,2,3].map(i => fs.readFileSync(path.join(root, 'payload', 'part-' + i + '.txt'), 'utf8').trim());
+const html = zlib.gunzipSync(Buffer.from(parts.join(''), 'base64')).toString('utf8');
+if (!html.startsWith('<!doctype html>') || !html.includes('</html>')) throw new Error('Compressed planner payload failed integrity checks.');
+const declaration = "let s=structuredClone(DEF),me=localStorage.getItem('tt-name')||'Katie',db=null,shared=false,writing=false,saveT;";
+const mergeOld = "function merge(d){s={...structuredClone(DEF),...(d||{}),flights:{...DEF.flights,...(d?.flights||{})}};for(const p of N)s.flights[p]={...DEF.flights[p],...(s.flights[p]||{}),out:{...(s.flights[p]?.out||{})},back:{...(s.flights[p]?.back||{})}}}";
+const persistOld = "function persist(){localStorage.setItem('tt-local',JSON.stringify(s));if(!shared)return;clearTimeout(saveT);saveT=setTimeout(async()=>{writing=true;const{error}=await db.from('trip_data').upsert({id:1,data:s,updated_at:new Date().toISOString()});writing=false;if(error)status('Sync error · saved locally',false);else status('Shared sync connected',true)},350)}";
+const initOld = "async function init(){try{db=createClient(URL,KEY);const{data,error}=await db.from('trip_data').select('data').eq('id',1).maybeSingle();if(error)throw error;if(data?.data&&Object.keys(data.data).length)merge(data.data);else{const{error:e}=await db.from('trip_data').upsert({id:1,data:s});if(e)throw e}shared=true;";
+for (const [name, anchor] of [['state declaration',declaration],['merge function',mergeOld],['legacy persist function',persistOld],['initialization function',initOld]]) {
+  if (!html.includes(anchor)) throw new Error('Verified patch point missing: ' + name);
+}
+const outerScripts = [...index.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(m => m[1]);
+if (!outerScripts.length) throw new Error('No loader script found in index.html.');
+for (const source of outerScripts) new vm.Script(source, { filename: 'index.html loader' });
+const innerScripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(m => m[1]);
+if (!innerScripts.length) throw new Error('No application script found in decompressed planner.');
+for (const source of innerScripts) new vm.Script(source, { filename: 'decompressed planner' });
+const sql = fs.readFileSync(path.join(root, 'supabase/migrations/20261209_atomic_trip_updates.sql'), 'utf8');
+for (const fn of ['tt_set_person_value','tt_set_trip_value','tt_update_traveler_flight','tt_add_moodboard_item','tt_remove_moodboard_item']) {
+  if (!sql.includes('function public.' + fn + '(')) throw new Error('Missing SQL RPC: ' + fn);
+}
+if (!sql.includes('Wicker Park shopping crawl')) throw new Error('Activity vote allowlist missing.');
+console.log('Planner payload integrity, loader syntax, original app syntax, patch anchors, and RPC presence: PASS');
