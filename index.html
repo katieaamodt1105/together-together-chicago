@@ -71,7 +71,7 @@
  $('tt-mood-items').addEventListener('click',async e=>{const b=e.target.closest('[data-remove-mood]');if(!b)return;try{await call('tt_remove_moodboard_item',{p_item_id:b.dataset.removeMood});await load();status('Reference removed.')}catch(e){status('Could not remove yet. Apply the companion SQL migration first.')}});
  const timer=setInterval(()=>{if(document.getElementById('planList')){clearInterval(timer);document.getElementById('planList').appendChild($('tt-extras'));load().catch(e=>status('Local planner loaded. Shared extras are waiting for the SQL migration.'))}},250);
 })();
-</script>`;
+<\\/script>`;
         html=html.replace('</body>',extra+'</body>');
         document.open();document.write(html);document.close();
       }catch(e){console.error(e);message.textContent='The trip planner could not load.';error.hidden=false;error.textContent=e.message||String(e)}
