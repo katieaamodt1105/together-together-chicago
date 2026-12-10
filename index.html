@@ -35,7 +35,7 @@
     html=html.replace(persistOld,persistNew);
     const initOld="async function init(){try{db=createClient(URL,KEY);const{data,error}=await db.from('trip_data').select('data').eq('id',1).maybeSingle();if(error)throw error;if(data?.data&&Object.keys(data.data).length)merge(data.data);else{const{error:e}=await db.from('trip_data').upsert({id:1,data:s});if(e)throw e}shared=true;";
     if(!html.includes(initOld))throw new Error("Initial sync path did not match the verified source.");
-    html=html.replace(initOld,initOld.replace("else{const{error:e}=await db.from('trip_data').upsert({id:1,data:s});if(e)throw e}","else throw new Error('Shared trip record is not initialized; no existing data was overwritten.')"));
+    html=html.replace(initOld,initOld.replace("else{const{error:e}=await db.from('trip_data').upsert({id:1,data:s});if(e)throw e}","else throw new Error('Shared trip record is not initialized; no existing data was overwritten.');"));
     document.open();
     document.write(html);
     document.close();
