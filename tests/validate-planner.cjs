@@ -2,6 +2,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const zlib = require('node:zlib');
+const os = require('node:os');
+const { spawnSync } = require('node:child_process');
 const root = process.cwd();
 const index = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const parts = [0,1,2,3].map(i => fs.readFileSync(path.join(root, 'payload', 'part-' + i + '.txt'), 'utf8').trim());
@@ -20,7 +22,13 @@ for (const marker of ['together-together-tour-theme','Late Night Talking','ttAlb
 for (const source of outerScripts) new vm.Script(source, { filename: 'index.html loader' });
 const innerScripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(m => m[1]);
 if (!innerScripts.length) throw new Error('No application script found in decompressed planner.');
-for (const source of innerScripts) new vm.Script(source, { filename: 'decompressed planner' });
+const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'tt-module-'));
+for (const [i, source] of innerScripts.entries()) {
+  const file = path.join(temp, 'planner-' + i + '.mjs');
+  fs.writeFileSync(file, source);
+  const check = spawnSync(process.execPath, ['--check', file], { encoding: 'utf8' });
+  if (check.status !== 0) throw new Error('Planner module syntax failed: ' + (check.stderr || check.stdout));
+}
 const sql = fs.readFileSync(path.join(root, 'supabase/migrations/20261209_atomic_trip_updates.sql'), 'utf8');
 for (const fn of ['tt_set_person_value','tt_set_trip_value','tt_update_traveler_flight','tt_add_moodboard_item','tt_remove_moodboard_item']) {
   if (!sql.includes('function public.' + fn + '(')) throw new Error('Missing SQL RPC: ' + fn);
