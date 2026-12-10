@@ -7,51 +7,74 @@
   <meta name="description" content="Five friends, one Harry Styles show, and a Chicago weekend. Together, Together — May 2027.">
   <title>Together, Together — Chicago 2027</title>
   <style>
-    :root { color-scheme: light; }
-    * { box-sizing: border-box; }
-    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; background: #0a0a0a; color: #f7f2ec; font: 500 15px/1.5 Arial, sans-serif; }
-    main { width: min(100%, 520px); text-align: center; }
-    .mark { font: 900 clamp(30px, 8vw, 48px)/.95 Arial Black, Impact, sans-serif; letter-spacing: -.06em; text-transform: uppercase; }
-    .mark span { color: #f263a8; }
-    p { color: #c8c1bb; }
-    .bar { height: 7px; margin: 24px auto; max-width: 180px; background: linear-gradient(90deg,#f263a8 0 25%,#f58e3c 25% 50%,#35b558 50% 75%,#2ea8df 75%); }
-    #error { color: #ffb4b4; overflow-wrap: anywhere; }
+    :root{color-scheme:light}*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:#0a0a0a;color:#f7f2ec;font:500 15px/1.5 Arial,sans-serif}main{width:min(100%,520px);text-align:center}.mark{font:900 clamp(30px,8vw,48px)/.95 Arial Black,Impact,sans-serif;letter-spacing:-.06em;text-transform:uppercase}.mark span{color:#f263a8}p{color:#c8c1bb}.bar{height:7px;margin:24px auto;max-width:180px;background:linear-gradient(90deg,#f263a8 0 25%,#f58e3c 25% 50%,#35b558 50% 75%,#2ea8df 75%)}#error{color:#ffb4b4;overflow-wrap:anywhere}
   </style>
 </head>
 <body>
-  <main aria-live="polite">
-    <div class="mark">Together<span>,</span><br>together ✳</div>
-    <div class="bar"></div>
-    <p id="message">Loading the Chicago trip planner…</p>
-    <p id="error" hidden></p>
-  </main>
+  <main aria-live="polite"><div class="mark">Together<span>,</span><br>together ✳</div><div class="bar"></div><p id="message">Loading the Chicago trip planner…</p><p id="error" hidden></p></main>
   <script>
-    (async function () {
-      const message = document.getElementById('message');
-      const error = document.getElementById('error');
-      try {
-        const version = '20261209c';
-        const parts = await Promise.all([0, 1, 2, 3].map(async function (i) {
-          const response = await fetch('./payload/part-' + i + '.txt?v=' + version, { cache: 'no-store' });
-          if (!response.ok) throw new Error('Planner data part ' + i + ' returned HTTP ' + response.status + '.');
-          return response.text();
-        }));
-        const encoded = parts.join('').replace(/\s+/g, '');
-        const binary = atob(encoded);
-        const compressed = Uint8Array.from(binary, function (character) { return character.charCodeAt(0); });
-        if (!('DecompressionStream' in window)) throw new Error('This browser does not support the planner compression format. Please update your browser.');
-        const stream = new Blob([compressed]).stream().pipeThrough(new DecompressionStream('gzip'));
-        const html = await new Response(stream).text();
-        if (!html.startsWith('<!doctype html>') || !html.includes('</html>')) throw new Error('The planner data did not pass its integrity check.');
-        document.open();
-        document.write(html);
-        document.close();
-      } catch (exception) {
-        console.error('Trip planner loading error:', exception);
-        message.textContent = 'The trip planner could not load.';
-        error.hidden = false;
-        error.textContent = exception && exception.message ? exception.message : String(exception);
-      }
+    (async function(){
+      const message=document.getElementById('message'),error=document.getElementById('error');
+      try{
+        const version='20261209d';
+        const parts=await Promise.all([0,1,2,3].map(async i=>{const r=await fetch('./payload/part-'+i+'.txt?v='+version,{cache:'no-store'});if(!r.ok)throw new Error('Planner data part '+i+' returned HTTP '+r.status+'.');return r.text()}));
+        const binary=atob(parts.join('').replace(/\s+/g,''));
+        const bytes=Uint8Array.from(binary,c=>c.charCodeAt(0));
+        if(!('DecompressionStream'in window))throw new Error('This browser does not support the planner compression format. Please update your browser.');
+        const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+        let html=await new Response(stream).text();
+        if(!html.startsWith('<!doctype html>')||!html.includes('</html>'))throw new Error('The planner data did not pass its integrity check.');
+        const extra=String.raw`<style>
+#tt-extras{margin:26px 0;padding:22px;border:1px solid #d8d0c7;border-radius:18px;background:#fffdf9;color:#222;text-align:left}
+#tt-extras h2{font:700 27px Georgia,serif;margin:0 0 5px}#tt-extras h3{font:700 17px Georgia,serif;margin:18px 0 8px}
+#tt-extras p,#tt-extras small{color:#666}#tt-extras .tt-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+#tt-extras .tt-card{border:1px solid #e4ddd5;border-radius:12px;padding:12px;background:#fff}
+#tt-extras button,#tt-extras select,#tt-extras input{font:inherit}#tt-extras button{border:0;border-radius:999px;padding:9px 13px;background:#0a0a0a;color:#fff;cursor:pointer;margin:4px 4px 4px 0}
+#tt-extras button.alt{background:#f3efe8;color:#222;border:1px solid #ddd}#tt-extras label{display:block;margin:7px 0;font-size:14px}
+#tt-extras select,#tt-extras input[type=url],#tt-extras input[type=text]{width:100%;padding:9px;border:1px solid #d8d0c7;border-radius:8px;background:white}
+#tt-extras .tt-tag{display:inline-block;font:11px Arial;letter-spacing:.08em;text-transform:uppercase;color:#a34a75}
+#tt-extras .tt-status{font-size:12px;margin-top:10px}#tt-extras a{color:#8b3c69}
+</style>
+<section id="tt-extras">
+  <span class="tt-tag">The group decision desk</span><h2>More Chicago, together.</h2>
+  <p>Shared voting and saved references. These updates become collaborative after the companion SQL migration is applied.</p>
+  <div class="tt-card"><h3>Are we staying for the Cubs?</h3><p>Dodgers series at Wrigley, June 3–6. First pitch for June 3 is still TBD.</p>
+    <button data-cubs="stay_cubs">I’m in for Cubs</button><button class="alt" data-cubs="fly_wed">I’m flying home Wednesday</button><button class="alt" data-cubs="undecided">Undecided</button><p id="tt-cubs-count"></p>
+  </div>
+  <h3>Activity shortlist · choose your top three</h3>
+  <p>Pick up to three in order. The Wicker Park crawl includes the indie and vintage shops from the group shortlist.</p>
+  <div class="tt-grid"><div class="tt-card"><label>Your name</label><select id="tt-person"><option>Katie</option><option>Kristi</option><option>Vanessa</option><option>Becca</option><option>Mel</option></select>
+    <label>First choice</label><select class="tt-rank"><option value="">Choose</option></select><label>Second choice</label><select class="tt-rank"><option value="">Choose</option></select><label>Third choice</label><select class="tt-rank"><option value="">Choose</option></select><button id="tt-save-activities">Save top three</button></div>
+    <div class="tt-card"><h3>Ideas</h3><ul><li>Second City</li><li>Architecture River Boat Tour</li><li>Art Institute or Museum of Illusions</li><li>Kingston Mines or Green Mill</li><li>Wicker Park crawl: Myopic Books, Quimby’s, Una Mae’s, Penelope’s, Eskell, Kokorokoko, Vintage House, Layers, Store B Vintage, Buffalo Exchange, Crossroads.</li></ul></div></div>
+  <h3>Restaurant radar</h3><div class="tt-grid">
+    <div class="tt-card"><b>Dinner</b><p>Monteverde · Cha-Chin · Gingie · Gilda · Hooligan</p><small>Monteverde is normally Tue–Sat. Recheck booking windows and operating days before choosing a night.</small><p><a href="https://monteverdechicago.com/reservations/" target="_blank" rel="noopener">Monteverde reservations ↗</a></p></div>
+    <div class="tt-card"><b>Brunch</b><p>Batter & Berries · Little Goat Diner · Lula Cafe</p><small>Lula says brunch is first-come, first-served; dinner reservations are available.</small><p><a href="https://www.lulacafe.com/faq/" target="_blank" rel="noopener">Lula FAQ ↗</a></p></div>
+    <div class="tt-card"><b>Casual / late night</b><p>Pequod’s · Taquería Chingón · Redhot Ranch</p><p><a href="https://pequodspizza.com/chicago/table-request/" target="_blank" rel="noopener">Pequod’s reservations ↗</a></p></div>
+  </div>
+  <h3>CTA / Ventra quick note</h3><div class="tt-card"><p>CTA currently lists a $2.50 ‘L’ fare, a $5 O’Hare ‘L’ fare and a $5 1-day pass. Fares may change before May 2027. Each person should tap with their own contactless card/device or use their own Ventra fare product.</p><a href="https://www.transitchicago.com/fares/" target="_blank" rel="noopener">Official CTA fares ↗</a> · <a href="https://www.ventrachicago.com/how-to/" target="_blank" rel="noopener">Ventra how-to ↗</a></div>
+  <h3>Outfit / trip moodboard</h3><div class="tt-card"><label>Reference image or link</label><input id="tt-mood-url" type="url" placeholder="https://…"><label>Caption</label><input id="tt-mood-caption" type="text" maxlength="240" placeholder="Color, outfit, place…"><button id="tt-add-mood">Add reference</button><div id="tt-mood-items"></div></div>
+  <p class="tt-status" id="tt-status" role="status">Loading shared votes…</p>
+</section>
+<script>
+(function(){
+ const API='https://qvpwsqeqmidddpyoaigj.supabase.co',KEY='sb_publishable_7-fXUMMgWPK51VnakEe-KQ_YTrq3EML',names=['Katie','Kristi','Vanessa','Becca','Mel'];
+ const activities=['Second City','Architecture River Boat Tour','Art Institute','Museum of Illusions','Kingston Mines blues','Green Mill jazz','Wicker Park shopping crawl'];
+ const $=id=>document.getElementById(id),status=t=>$('tt-status').textContent=t;
+ let data={cubsVotes:{},activityVotes:{},moodboardItems:[]};
+ async function call(fn,args){const r=await fetch(API+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(args)});const body=await r.text();if(!r.ok)throw new Error(body||('HTTP '+r.status));return body?JSON.parse(body):null}
+ async function load(){const r=await fetch(API+'/rest/v1/trip_data?id=eq.1&select=data',{headers:{apikey:KEY,Authorization:'Bearer '+KEY}});if(!r.ok)throw new Error('Could not read the shared trip data.');const rows=await r.json();if(rows[0]&&rows[0].data)data={...data,...rows[0].data};render()}
+ function render(){const c=data.cubsVotes||{};$('tt-cubs-count').textContent=names.filter(n=>c[n]==='stay_cubs').length+' extend · '+names.filter(n=>c[n]==='fly_wed').length+' fly home Wednesday · '+names.filter(n=>c[n]==='undecided').length+' undecided';const person=$('tt-person').value,existing=data.activityVotes?.[person]||[];document.querySelectorAll('.tt-rank').forEach((sel,i)=>{sel.innerHTML='<option value="">Choose</option>'+activities.map(a=>'<option '+(existing[i]===a?'selected':'')+'>'+a+'</option>').join('')});$('tt-mood-items').innerHTML=(data.moodboardItems||[]).map(x=>'<p><a href="'+x.url.replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'" target="_blank" rel="noopener">'+(x.caption||'Open reference')+'</a> <button class="alt" data-remove-mood="'+x.id+'">Remove</button></p>').join('')}
+ document.querySelectorAll('[data-cubs]').forEach(b=>b.addEventListener('click',async()=>{try{await call('tt_set_person_value',{p_bucket:'cubsVotes',p_person:$('tt-person').value,p_value:b.dataset.cubs});await load();status('Cubs vote saved.')}catch(e){status('Could not save yet. Apply the companion SQL migration first.')}}));
+ $('tt-person').addEventListener('change',render);
+ $('tt-save-activities').addEventListener('click',async()=>{const vals=[...document.querySelectorAll('.tt-rank')].map(x=>x.value).filter(Boolean);if(new Set(vals).size!==vals.length){status('Choose three different activities.');return}try{await call('tt_set_person_value',{p_bucket:'activityVotes',p_person:$('tt-person').value,p_value:vals});data.activityVotes=data.activityVotes||{};data.activityVotes[$('tt-person').value]=vals;render();status('Top three saved.')}catch(e){status('Could not save yet. Apply the companion SQL migration first.')}});
+ $('tt-add-mood').addEventListener('click',async()=>{const url=$('tt-mood-url').value.trim(),caption=$('tt-mood-caption').value.trim();if(!/^https?:\/\//i.test(url)){status('Add a valid http or https reference URL.');return}try{await call('tt_add_moodboard_item',{p_item:{url,caption,addedBy:$('tt-person').value}});$('tt-mood-url').value='';$('tt-mood-caption').value='';await load();status('Reference added.')}catch(e){status('Could not save yet. Apply the companion SQL migration first.')}});
+ $('tt-mood-items').addEventListener('click',async e=>{const b=e.target.closest('[data-remove-mood]');if(!b)return;try{await call('tt_remove_moodboard_item',{p_item_id:b.dataset.removeMood});await load();status('Reference removed.')}catch(e){status('Could not remove yet. Apply the companion SQL migration first.')}});
+ const timer=setInterval(()=>{if(document.getElementById('planList')){clearInterval(timer);document.getElementById('planList').appendChild($('tt-extras'));load().catch(e=>status('Local planner loaded. Shared extras are waiting for the SQL migration.'))}},250);
+})();
+</script>`;
+        html=html.replace('</body>',extra+'</body>');
+        document.open();document.write(html);document.close();
+      }catch(e){console.error(e);message.textContent='The trip planner could not load.';error.hidden=false;error.textContent=e.message||String(e)}
     })();
   </script>
 </body>
