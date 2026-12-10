@@ -17,6 +17,7 @@ begin
   if p_bucket in ('stayVotes','lookVotes') and jsonb_typeof(p_value)<>'string' then raise exception 'This vote must be a string.' using errcode='22023'; end if;
   if p_bucket='activityVotes' and jsonb_typeof(p_value)<>'array' then raise exception 'Activity votes must be an array.' using errcode='22023'; end if;
   if p_bucket='activityVotes' and jsonb_array_length(p_value)>3 then raise exception 'Choose no more than three activities.' using errcode='22023'; end if;
+  if p_bucket='activityVotes' and exists (select 1 from jsonb_array_elements_text(p_value) choice where choice not in ('Second City','Architecture River Boat Tour','Art Institute','Museum of Illusions','Kingston Mines blues','Green Mill jazz','Wicker Park shopping crawl')) then raise exception 'Choose from the published activity shortlist.' using errcode='22023'; end if;
   if p_bucket='activityVotes' and (select count(distinct value) from jsonb_array_elements_text(p_value))<>jsonb_array_length(p_value) then raise exception 'Activity choices must be unique.' using errcode='22023'; end if;
   update public.trip_data set data=jsonb_set(jsonb_set(coalesce(data,'{}'::jsonb),array[p_bucket],coalesce(data->p_bucket,'{}'::jsonb),true),array[p_bucket,p_person],p_value,true),updated_at=now() where id=1;
   if not found then raise exception 'Trip record is not initialized.'; end if;
