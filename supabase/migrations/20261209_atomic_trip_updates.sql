@@ -26,7 +26,7 @@ end; $$;
 
 create or replace function public.tt_set_trip_value(p_key text,p_value jsonb)
 returns jsonb language plpgsql set search_path = public, pg_temp as $$
-declare allowed_keys constant text[] := array['days','stays','check','notes','lookNotes','activityPreferences','moodboardItems'];
+declare allowed_keys constant text[] := array['days','stays','check','notes','lookNotes'];
 begin
   if p_key is null or not (p_key = any(allowed_keys)) then raise exception 'Unsupported planner field.' using errcode='22023'; end if;
   if p_value is null then raise exception 'Planner value cannot be null.' using errcode='22023'; end if;
