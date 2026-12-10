@@ -49,4 +49,4 @@ for (const fn of ['tt_set_person_value','tt_set_trip_value','tt_update_traveler_
   if (!sql.includes('function public.' + fn + '(')) throw new Error('Missing SQL RPC: ' + fn);
 }
 if (!sql.includes('Wicker Park shopping crawl')) throw new Error('Activity vote allowlist missing.');
-console.log('Planner payload integrity, loader syntax, original app syntax, patch anchors, and RPC presence: PASS');
+console.log('Planner payload integrity, loader syntax, original and runtime-patched app syntax, patch anchors, and RPC presence: PASS');
