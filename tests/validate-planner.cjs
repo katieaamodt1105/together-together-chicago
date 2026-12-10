@@ -50,4 +50,6 @@ for (const fn of ['tt_set_person_value','tt_set_trip_value','tt_update_traveler_
 }
 if (!sql.includes('Wicker Park shopping crawl')) throw new Error('Activity vote allowlist missing.');
 if (!sql.includes("'{flights}',case when jsonb_typeof(data->'flights')='object' then data->'flights' else '{}'::jsonb end")) throw new Error('Flight update must initialize the flights parent object before setting a traveler.');
+if (!sql.includes("array['days','stays','check','notes','lookNotes']")) throw new Error('Generic planner RPC must be limited to legacy editable fields.');
+if (sql.includes("array['days','stays','check','notes','lookNotes','activityPreferences','moodboardItems']")) throw new Error('Generic planner RPC must not bypass dedicated activity or moodboard validation.');
 console.log('Planner payload integrity, loader syntax, original and runtime-patched app syntax, patch anchors, and RPC presence: PASS');
