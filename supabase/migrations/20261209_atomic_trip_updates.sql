@@ -42,7 +42,9 @@ returns jsonb language plpgsql set search_path = public, pg_temp as $$
 begin
   if p_person is null or not (p_person = any(array['Katie','Kristi','Vanessa','Becca','Mel'])) then raise exception 'Choose one of the five trip members.' using errcode='22023'; end if;
   if p_flight is null or jsonb_typeof(p_flight)<>'object' then raise exception 'Flight details must be an object.' using errcode='22023'; end if;
-  update public.trip_data set data=jsonb_set(coalesce(data,'{}'::jsonb),array['flights',p_person],coalesce(data->'flights'->p_person,'{}'::jsonb)||p_flight,true),updated_at=now() where id=1;
+  update public.trip_data set data=jsonb_set(
+    jsonb_set(coalesce(data,'{}'::jsonb),'{flights}',case when jsonb_typeof(data->'flights')='object' then data->'flights' else '{}'::jsonb end,true),
+    array['flights',p_person],coalesce(data->'flights'->p_person,'{}'::jsonb)||p_flight,true),updated_at=now() where id=1;
   if not found then raise exception 'Trip record is not initialized.'; end if;
   return (select data from public.trip_data where id=1);
 end; $$;
