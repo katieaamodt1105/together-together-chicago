@@ -73,7 +73,7 @@
 (function(){
  const API='https://qvpwsqeqmidddpyoaigj.supabase.co',KEY='sb_publishable_7-fXUMMgWPK51VnakEe-KQ_YTrq3EML',names=['Katie','Kristi','Vanessa','Becca','Mel'];
  const activities=['Second City','Architecture River Boat Tour','Art Institute','Museum of Illusions','Kingston Mines blues','Green Mill jazz','Wicker Park shopping crawl'];
- const $=id=>document.getElementById(id),status=t=>$('tt-status').textContent=t,esc=s=>String(s??'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[c]));
+ const $=id=>document.getElementById(id),status=t=>$('tt-status').textContent=t,esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  let data={cubsVotes:{},activityVotes:{},moodboardItems:[]};
  async function call(fn,args){const r=await fetch(API+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(args)});const body=await r.text();if(!r.ok)throw new Error(body||('HTTP '+r.status));return body?JSON.parse(body):null}
  async function load(){const r=await fetch(API+'/rest/v1/trip_data?id=eq.1&select=data',{headers:{apikey:KEY,Authorization:'Bearer '+KEY}});if(!r.ok)throw new Error('Could not read the shared trip data.');const rows=await r.json();if(rows[0]&&rows[0].data)data={...data,...rows[0].data};render()}
