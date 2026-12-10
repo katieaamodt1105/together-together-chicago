@@ -39,7 +39,7 @@ for (const [i, source] of innerScripts.entries()) {
   if (!patched.includes(persistOld)) throw new Error('Persist patch anchor changed.');
   patched = patched.replace(persistOld, persistNew);
   if (!patched.includes(initOld)) throw new Error('Init patch anchor changed.');
-  patched = patched.replace(initOld, initOld.replace("else{const{error:e}=await db.from('trip_data').upsert({id:1,data:s});if(e)throw e}", "else throw new Error('Shared trip record is not initialized; no existing data was overwritten.')"));
+  patched = patched.replace(initOld, initOld.replace("else{const{error:e}=await db.from('trip_data').upsert({id:1,data:s});if(e)throw e}", "else throw new Error('Shared trip record is not initialized; no existing data was overwritten.');"));
   fs.writeFileSync(file, patched);
   check = spawnSync(process.execPath, ['--check', file], { encoding: 'utf8' });
   if (check.status !== 0) throw new Error('Runtime-patched planner module syntax failed: ' + (check.stderr || check.stdout));
